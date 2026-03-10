@@ -1,0 +1,102 @@
+% !TeX program = xelatex
+% !TeX encoding = UTF-8
+
+\documentclass[
+  aspectratio=169,
+  fontset=fandol,
+]{ctexbeamer}
+
+\usetheme{csubeamer}
+
+\title[CSUBeamer]{中南大学 Beamer 演示模板}
+\subtitle{独立命名的 CSUBeamer 主题}
+\author{Your Name}
+\institute[CSU]{中南大学\\计算机学院}
+\date{2026 年 3 月}
+
+\AtBeginSection[]{
+  \begin{frame}[plain]
+    \sectionpage
+  \end{frame}
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{frame}{设计方向}{从定制扩展升级为独立主题包}
+  \begin{itemize}
+    \item 入口改为 \texttt{\textbackslash usetheme\{csubeamer\}}，不再依赖其他主题名称。
+    \item 视觉元素只保留中南大学官方横式字标、中轴式校徽组合与校训字图。
+    \item 结构上把封面、分节页、正文页眉页脚和代码块组件都收敛进一套独立主题文件。
+  \end{itemize}
+\end{frame}
+
+\section{包结构}
+
+\begin{frame}{独立目录现在包含什么}
+  \begin{block}{核心文件}
+    \texttt{beamerthemecsubeamer.sty}、\texttt{main.tex}、\texttt{README.md}、\texttt{Makefile}
+  \end{block}
+
+  \begin{exampleblock}{资源文件}
+    \texttt{assets/csu/} 中包含校名字标、校徽组合、竖式标志和校训图像，可直接继续复用。
+  \end{exampleblock}
+\end{frame}
+
+\begin{frame}{适用场景}
+  \begin{itemize}
+    \item 学位答辩、组会汇报、项目路演
+    \item 课程展示、学术讲座、学院内部评审
+    \item 需要学校识别度高、同时整体更克制稳重的正式场景
+  \end{itemize}
+\end{frame}
+
+\section{版式示例}
+
+\begin{frame}{信息呈现}{简洁、稳重、可扩展}
+  \begin{columns}[T]
+    \begin{column}{0.55\textwidth}
+      \begin{itemize}
+        \item 页眉保留横式字标，强化学校识别。
+        \item 页脚只展示标题和页码，避免默认导航元素干扰。
+        \item 浅底深蓝体系配合大面积留白，适合学术汇报和答辩场景。
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.4\textwidth}
+      \begin{alertblock}{使用方式}
+        只需要保留 \texttt{beamerthemecsubeamer.sty} 和 \texttt{assets/csu/}，文档入口直接使用 \texttt{csubeamer}。
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{代码块示例}
+\begin{codeblock}[language={[LaTeX]TeX}]{最小示例}
+\documentclass[
+  aspectratio=169,
+  fontset=fandol
+]{ctexbeamer}
+
+\usetheme{csubeamer}
+
+\title{中南大学 Beamer 演示模板}
+\author{Your Name}
+\institute{中南大学}
+\date{2026 年 3 月}
+\end{codeblock}
+\end{frame}
+
+\section{下一步}
+
+\begin{frame}{可以继续增强的方向}
+  \begin{enumerate}
+    \item 将学院级二级标识做成可选参数，支持不同学院快速切换。
+    \item 增加深色版本或答辩专用版本，扩展到不同汇报场景。
+    \item 再补充英文封面和更丰富的图表、表格样式细节。
+  \end{enumerate}
+\end{frame}
+
+\makebottom
+
+\end{document}

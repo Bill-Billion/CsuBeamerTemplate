@@ -1,0 +1,255 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{beamerthemecsubeamer}[2026/03/10 v0.1 CSUBeamer independent theme]
+
+\RequirePackage{graphicx}
+\RequirePackage{tikz}
+\RequirePackage{tcolorbox}
+\usetikzlibrary{calc}
+\tcbuselibrary{skins}
+\tcbuselibrary{listingsutf8}
+
+\makeatletter
+
+\definecolor{csuBlue}{RGB}{24,96,152}
+\definecolor{csuBlueDeep}{RGB}{17,60,100}
+\definecolor{csuBlueSoft}{RGB}{118,162,196}
+\definecolor{csuMist}{RGB}{241,246,250}
+\definecolor{csuLine}{RGB}{205,216,226}
+\definecolor{csuInk}{RGB}{35,52,71}
+\definecolor{csuMuted}{RGB}{96,109,125}
+
+\newcommand{\csubeamer@asset}[1]{assets/csu/#1}
+\newcommand{\csuwordmark}[1][0.34\paperwidth]{%
+  \includegraphics[width=#1]{\csubeamer@asset{csu-wordmark.png}}}
+\newcommand{\csuseal}[1][0.19\paperwidth]{%
+  \includegraphics[width=#1]{\csubeamer@asset{csu-seal-stack.png}}}
+\newcommand{\csuverticalmark}[1][0.17\paperwidth]{%
+  \includegraphics[width=#1]{\csubeamer@asset{csu-vertical.png}}}
+\newcommand{\csumotto}[1][0.32\paperwidth]{%
+  \includegraphics[width=#1]{\csubeamer@asset{csu-motto.png}}}
+
+\@ifclassloaded{ctexbeamer}{
+  \newcommand{\bottomthanks}{谢谢}
+}{
+  \newcommand{\bottomthanks}{Thank You}
+}
+
+\mode<presentation>
+
+\usefonttheme{professionalfonts}
+\usefonttheme{structurebold}
+
+\setbeamersize{text margin left=1.1cm,text margin right=1.1cm}
+\setbeamersize{description width=0.8em}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{headline}{}
+\setbeamertemplate{blocks}[rounded]
+\titlegraphic{\csuseal[0.22\paperwidth]}
+
+\setbeamercolor{background canvas}{bg=white}
+\setbeamercolor{normal text}{fg=csuInk,bg=white}
+\setbeamercolor{structure}{fg=csuBlue}
+\setbeamercolor{palette primary}{fg=white,bg=csuBlueDeep}
+\setbeamercolor{palette secondary}{fg=white,bg=csuBlue}
+\setbeamercolor{palette tertiary}{fg=csuBlueDeep,bg=csuMist}
+\setbeamercolor{title}{fg=csuBlueDeep,bg=}
+\setbeamercolor{subtitle}{fg=csuMuted,bg=}
+\setbeamercolor{author}{fg=csuInk,bg=}
+\setbeamercolor{institute}{fg=csuMuted,bg=}
+\setbeamercolor{date}{fg=csuMuted,bg=}
+\setbeamercolor{frametitle}{fg=csuBlueDeep,bg=csuMist}
+\setbeamercolor{framesubtitle}{fg=csuMuted,bg=}
+\setbeamercolor{alerted text}{fg=csuBlueDeep}
+\setbeamercolor{block title}{fg=white,bg=csuBlue}
+\setbeamercolor{block body}{fg=csuInk,bg=csuMist}
+\setbeamercolor{block title alerted}{fg=white,bg=csuBlueDeep}
+\setbeamercolor{block body alerted}{fg=csuInk,bg=csuMist}
+\setbeamercolor{block title example}{fg=csuBlueDeep,bg=csuLine}
+\setbeamercolor{block body example}{fg=csuInk,bg=csuMist}
+\setbeamercolor{footline}{fg=csuMuted,bg=white}
+
+\setbeamerfont{title}{size=\fontsize{20}{24}\selectfont,series=\bfseries}
+\setbeamerfont{subtitle}{size=\large}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamerfont{framesubtitle}{size=\normalsize}
+\setbeamerfont{section title}{size=\fontsize{24}{28}\selectfont,series=\bfseries}
+\setbeamerfont{subsection title}{size=\fontsize{18}{22}\selectfont,series=\bfseries}
+\setbeamerfont{footnote}{size=\footnotesize}
+
+\setbeamertemplate{itemize item}{%
+  \tikz \fill[csuBlue] (0,0) circle[radius=0.65ex];}
+\setbeamertemplate{itemize subitem}{%
+  \tikz \fill[csuBlueSoft] (0,0) rectangle +(0.95ex,0.95ex);}
+
+\defbeamertemplate*{frametitle}{csubeamer}{%
+  \nointerlineskip%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=1.08cm,dp=0.3cm,leftskip=1.1cm,rightskip=1.1cm]{frametitle}
+    \hbox to \dimexpr\paperwidth-2.2cm\relax{%
+      \begin{minipage}[b]{0.68\linewidth}
+        \usebeamerfont{frametitle}\usebeamercolor[fg]{frametitle}\insertframetitle\par
+        \ifx\insertframesubtitle\@empty\relax\else
+          \vspace{0.1em}%
+          {\usebeamerfont{framesubtitle}\usebeamercolor[fg]{framesubtitle}\insertframesubtitle}%
+        \fi
+      \end{minipage}%
+      \hfill%
+      \raisebox{-0.04cm}{\includegraphics[height=0.5cm]{\csubeamer@asset{csu-wordmark.png}}}%
+    }%
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=0.05cm,dp=0cm]{palette primary}\end{beamercolorbox}%
+}
+\setbeamertemplate{frametitle}[csubeamer]
+
+\setbeamertemplate{footline}{%
+  \leavevmode%
+  \hbox{%
+    \begin{beamercolorbox}[wd=.75\paperwidth,ht=0.48cm,dp=0.18cm,leftskip=1.1cm,rightskip=0.3cm]{footline}
+      \usebeamerfont{footline}%
+      \ifx\insertshorttitle\@empty\inserttitle\else\insertshorttitle\fi
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.25\paperwidth,ht=0.48cm,dp=0.18cm,leftskip=0.3cm,rightskip=1.1cm]{footline}
+      \usebeamerfont{footline}\hfill\insertframenumber\,/\,\inserttotalframenumber
+    \end{beamercolorbox}%
+  }%
+}
+
+\defbeamertemplate*{title page}{csubeamer}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[csuMist] (current page.south west) rectangle (current page.north east);
+    \fill[csuBlueDeep] (current page.south west) rectangle ($(current page.north west)+(0.28\paperwidth,0)$);
+    \fill[csuBlue!7] ($(current page.south west)+(0.69\paperwidth,0)$) rectangle (current page.north east);
+    \draw[csuLine,line width=0.8pt] ($(current page.north west)+(0.31\paperwidth,-0.16\paperheight)$) --
+      ($(current page.north east)+(-0.08\paperwidth,-0.16\paperheight)$);
+    \node[anchor=north west] at ($(current page.north west)+(0.045\paperwidth,-0.08\paperheight)$) {
+      \begin{tikzpicture}
+        \node[fill=white,rounded corners=10pt,inner sep=10pt] {\csuseal[0.17\paperwidth]};
+      \end{tikzpicture}
+    };
+    \node[anchor=south west] at ($(current page.south west)+(0.04\paperwidth,0.08\paperheight)$) {\csumotto[0.22\paperwidth]};
+    \node[anchor=south east,opacity=0.08] at ($(current page.south east)+(-0.035\paperwidth,0.08\paperheight)$) {
+      \csuseal[0.3\paperwidth]};
+  \end{tikzpicture}
+  \vspace*{0.16\paperheight}
+  \hspace*{0.33\paperwidth}%
+  \begin{minipage}[t][0.62\paperheight]{0.59\paperwidth}
+    {\usebeamerfont{title}\usebeamercolor[fg]{title}\inserttitle\par}
+    \ifx\insertsubtitle\@empty\relax\else
+      \vspace{0.45em}
+      {\usebeamerfont{subtitle}\usebeamercolor[fg]{subtitle}\insertsubtitle\par}
+    \fi
+    \vspace{1.2cm}
+    \csuwordmark[0.42\paperwidth]\par
+    \vspace{0.55cm}
+    {\color{csuLine}\rule{\linewidth}{0.5pt}\par}
+    \vspace{0.55cm}
+    {\usebeamercolor[fg]{author}\large\insertauthor\par}
+    \vspace{0.15cm}
+    {\usebeamercolor[fg]{institute}\normalsize\insertinstitute\par}
+    \vspace{0.15cm}
+    {\usebeamercolor[fg]{date}\normalsize\insertdate\par}
+    \vfill
+    {\usebeamercolor[fg]{subtitle}\small CSUBeamer independent presentation theme\par}
+  \end{minipage}
+}
+\setbeamertemplate{title page}[csubeamer]
+
+\newcommand{\csubeamer@sectionpage}[2]{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[csuMist] (current page.south west) rectangle (current page.north east);
+    \fill[csuBlueDeep] (current page.north west) rectangle ($(current page.north east)+(0,-0.17\paperheight)$);
+    \node[anchor=north east,opacity=0.08] at ($(current page.north east)+(-0.05\paperwidth,-0.06\paperheight)$) {
+      \csuseal[0.22\paperwidth]};
+    \node[anchor=south east] at ($(current page.south east)+(-0.08\paperwidth,0.09\paperheight)$) {
+      \csuwordmark[0.24\paperwidth]};
+  \end{tikzpicture}
+  \vspace*{0.27\paperheight}
+  \hspace*{1.15cm}%
+  \begin{minipage}{0.72\paperwidth}
+    {\color{white}\fontsize{10}{12}\selectfont\bfseries #1\par}
+    \vspace{0.45cm}
+    {\usebeamerfont{section title}\color{csuBlueDeep}#2\par}
+  \end{minipage}
+}
+
+\defbeamertemplate*{section page}{csubeamer}{%
+  \csubeamer@sectionpage{SECTION}{\insertsectionhead}}
+\defbeamertemplate*{subsection page}{csubeamer}{%
+  \csubeamer@sectionpage{SUBSECTION}{\insertsubsectionhead}}
+\defbeamertemplate*{part page}{csubeamer}{%
+  \csubeamer@sectionpage{PART}{\insertparthead}}
+\setbeamertemplate{section page}[csubeamer]
+\setbeamertemplate{subsection page}[csubeamer]
+\setbeamertemplate{part page}[csubeamer]
+
+\defbeamertemplate*{bottom page}{csubeamer}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[csuBlueDeep] (current page.south west) rectangle (current page.north east);
+    \fill[white] ($(current page.south west)+(0.08\paperwidth,0.18\paperheight)$) rectangle
+      ($(current page.north east)+(-0.08\paperwidth,-0.18\paperheight)$);
+    \draw[csuLine,line width=0.8pt] ($(current page.south west)+(0.12\paperwidth,0.28\paperheight)$) --
+      ($(current page.south east)+(-0.12\paperwidth,0.28\paperheight)$);
+    \node[opacity=0.08] at ($(current page.center)+(0.24\paperwidth,-0.02\paperheight)$) {\csuseal[0.24\paperwidth]};
+  \end{tikzpicture}
+  \vspace*{0.27\paperheight}
+  \begin{center}
+    {\usebeamerfont{title}\color{csuBlueDeep}\bottomthanks\par}
+    \vspace{0.75cm}
+    \csuwordmark[0.42\paperwidth]\par
+    \vspace{0.45cm}
+    {\color{csuMuted}\normalsize\insertauthor
+      \ifx\inserttitle\@empty\relax\else\quad\textbullet\quad\inserttitle\fi\par}
+  \end{center}
+}
+
+\newcommand{\bottompage}{\usebeamertemplate*{bottom page}}
+\newcommand{\makebottom}{%
+  \begin{frame}[plain]
+    \bottompage
+  \end{frame}
+}
+
+\AtBeginPart{
+  \begin{frame}[plain]
+    \partpage
+  \end{frame}
+}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{csuBlue},
+  stringstyle=\color{csuBlueSoft},
+  commentstyle=\color{csuMuted},
+  columns=flexible,
+  extendedchars=false,
+  showstringspaces=false,
+  showspaces=false,
+  breaklines
+}
+
+\newtcblisting{codeblock}[2][]{
+  listing only,
+  listing engine=listings,
+  listing options={
+    numbers=left,
+    numberstyle=\color{csuBlue!80}\ttfamily\scriptsize,
+    numbersep=5pt,
+    aboveskip=0pt,
+    belowskip=0pt,
+    #1,
+  },
+  enhanced,
+  sharp corners,
+  top=0mm,
+  bottom=0mm,
+  right*=0.5mm,
+  title=#2,
+  colback=csuBlue!5,
+  colframe=csuBlue!80,
+  overlay={
+    \begin{tcbclipinterior}\fill[csuBlue!20]%
+      (frame.south west) rectangle ([xshift=5.5mm]frame.north west);
+    \end{tcbclipinterior}
+  }
+}
+
+\makeatother
