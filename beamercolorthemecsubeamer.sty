@@ -1,0 +1,117 @@
+%%
+%% This is file `beamercolorthemecsubeamer.sty',
+%% Color theme for CSUBeamer.
+%%
+%% Copyright (C) 2026 Central South University
+%% Licensed under the Apache License, Version 2.0.
+%%
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{beamercolorthemecsubeamer}[2026/03/11 v1.0.0 csubeamer color theme]
+
+\RequirePackage{csuvi}
+
+% ---- Options: color scheme ----
+\DefineOption{color}{color}{blue}
+\DefineOption{color}{color}{red}
+\ExecuteOptionsBeamer{blue}
+
+% ---- Options: luminance mode ----
+\DefineOption{color}{lum}{light}
+\DefineOption{color}{lum}{dark}
+\ExecuteOptionsBeamer{light}
+
+\ProcessOptionsBeamer
+
+% ============================================================================
+% Semantic Color Mapping
+% ============================================================================
+
+\if\EqualOption{color}{color}{blue}
+  \colorlet{cprimary}{csuBluePrimary}
+  \colorlet{csecondary}{csuBlueSecondary}
+  \colorlet{ctertiary}{csuBlueTertiary}
+  \colorlet{cquaternary}{white}
+\else
+  \colorlet{cprimary}{csuRedPrimary}
+  \colorlet{csecondary}{csuRedSecondary}
+  \colorlet{ctertiary}{csuRedTertiary}
+  \colorlet{cquaternary}{black}
+\fi
+
+% ============================================================================
+% Structure
+% ============================================================================
+
+\setbeamercolor{structure}{fg=cprimary}
+
+% ============================================================================
+% Palette (light/dark)
+% ============================================================================
+
+\if\EqualOption{color}{lum}{light}
+  \setbeamercolor{palette primary}{bg=white,fg=cprimary}
+  \setbeamercolor{palette secondary}{bg=white,fg=cprimary!50!csecondary}
+  \setbeamercolor{palette tertiary}{bg=white,fg=csecondary}
+\else
+  \setbeamercolor{palette primary}{bg=cprimary,fg=white}
+  \setbeamercolor{palette secondary}{bg=cprimary!50!csecondary,fg=white}
+  \setbeamercolor{palette tertiary}{bg=csecondary,fg=white}
+\fi
+
+% ============================================================================
+% Background & Normal Text
+% ============================================================================
+
+\setbeamercolor{background canvas}{bg=white}
+\setbeamercolor{normal text}{fg=black,bg=black!40}
+
+% ============================================================================
+% Title Elements
+% ============================================================================
+
+\setbeamercolor*{block title}{parent=structure}
+\setbeamercolor{titlelike}{bg=,fg=cprimary}
+\setbeamercolor{title}{use={palette primary},fg=palette primary.fg,bg=}
+\setbeamercolor{subtitle}{use={palette secondary},fg=palette secondary.fg,bg=}
+\setbeamercolor{author}{use={palette primary},bg=,fg=palette primary.fg}
+\setbeamercolor{institute}{parent=author}
+\setbeamercolor{date}{parent=author}
+\setbeamercolor{logo}{bg=,fg=cprimary}
+
+% ============================================================================
+% Block
+% ============================================================================
+
+\setbeamercolor{block title}{fg=white,bg=cprimary!90}
+\setbeamercolor{block title alerted}{use=alerted text,fg=white,bg=csecondary}
+\setbeamercolor{block title example}{use=example text,fg=cquaternary,bg=ctertiary}
+
+\setbeamercolor{block body}{parent=normal text,use=block title,bg=block title.bg!15}
+\setbeamercolor{block body alerted}{parent=normal text,
+  use=block title alerted,bg=block title alerted.bg!15}
+\setbeamercolor{block body example}{parent=normal text,
+  use=block title example,bg=block title example.bg!15}
+\setbeamercolor{block body stamp}{bg=}
+
+% ============================================================================
+% Navigation & Frame
+% ============================================================================
+
+\setbeamercolor{footnote}{fg=cprimary,bg=}
+\setbeamercolor{part title}{parent={palette primary}}
+\setbeamercolor{section title}{parent={palette secondary}}
+\setbeamercolor{subsection title}{parent={palette tertiary}}
+
+\setbeamercolor{section in head/foot}{fg=white,bg=cprimary}
+\setbeamercolor{subsection in head/foot}{fg=cprimary,bg=cprimary!20}
+\setbeamercolor{institute in head/foot}{fg=white,bg=}
+\setbeamercolor{page number in head/foot}{fg=white,bg=}
+
+\setbeamercolor{frametitle}{use=titlelike,bg=white,fg=titlelike.fg}
+\setbeamercolor{frametitle right}{parent=subsection in head/foot}
+
+\setbeamercolor{alerted text}{fg=cprimary}
+
+\endinput
+%%
+%% End of file `beamercolorthemecsubeamer.sty'.

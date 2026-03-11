@@ -1,0 +1,197 @@
+%%
+%% This is file `csuvi.sty',
+%% Visual Identity System library for CSUBeamer.
+%%
+%% Copyright (C) Central South University
+%% The definition in this file is referred to the Visual Identity System
+%% from Central South University (CSU).
+%%
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{csuvi}[2026/03/11 v1.0.0 Visual Identity System library for csubeamer]
+
+% ---- Temporary registers ----
+\newif\ifcsubeamer@tempif%
+\newbox\csubeamer@tempbox%
+\newskip\csubeamer@h%
+
+% ---- Option utilities ----
+\def\DefineOption#1#2#3{%
+  % #1: package, #2: key, #3: value
+  \DeclareOptionBeamer{#3}{\expandafter\def\csname csubeamer@#1@#2\endcsname{#3}}%
+}
+\def\EqualOption{TT\fi\ifEqualOption}
+\def\ifEqualOption#1#2#3{%
+  % #1: package, #2: key, #3: value
+  \edef\tempvar{\csname csubeamer@#1@#2\endcsname}%
+  \def\tempvalue{#3}%
+  \ifx\tempvar\tempvalue\csubeamer@tempiftrue\else\csubeamer@tempiffalse\fi%
+  \ifcsubeamer@tempif%
+}
+\def\IsEmpty{TT\fi\ifIsEmpty}
+\def\ifIsEmpty#1{%
+  \setbox\csubeamer@tempbox=\hbox\bgroup\def\\{}#1\unskip\egroup%
+  \ifdim\wd\csubeamer@tempbox=0pt \csubeamer@tempiftrue%
+  \else\csubeamer@tempiffalse\fi%
+  \ifcsubeamer@tempif%
+}
+
+% ---- TikZ libraries ----
+\RequirePackage{tikz}
+\usetikzlibrary{fadings}
+\usetikzlibrary{decorations.pathmorphing}
+\usetikzlibrary{external}
+\usetikzlibrary{backgrounds}
+
+% ============================================================================
+% CSU Official Colors
+% ============================================================================
+% Central South University Visual Identity System
+% Primary: CSU Blue (CMYK: 90/50/10/0)
+% Extracted from official assets: RGB(24, 98, 153) / #186299
+
+% ---- Blue theme colors ----
+\definecolor{csuBluePrimary}{RGB}{24,98,153}       % CSU Blue (official)
+\definecolor{csuBlueSecondary}{RGB}{42,157,143}     % Teal accent
+\definecolor{csuBlueTertiary}{RGB}{233,196,106}     % Warm gold
+
+% ---- Red theme colors ----
+\definecolor{csuRedPrimary}{RGB}{153,31,46}         % CSU Red (faculty badge)
+\definecolor{csuRedSecondary}{RGB}{24,98,153}       % CSU Blue as secondary
+\definecolor{csuRedTertiary}{RGB}{233,196,106}      % Warm gold
+
+% ---- Neutral colors ----
+\definecolor{csuGray}{RGB}{100,100,100}             % Text gray
+\definecolor{csuLightGray}{RGB}{245,245,245}        % Background light
+
+% ============================================================================
+% Logo System
+% ============================================================================
+% CSU logos are in PNG format. We provide a unified interface that
+% supports both PNG (immediate) and PDF (vector, for future upgrade).
+%
+% Usage: \csubadge, \csuzhlogo, \csuenlogo, etc.
+% Optional argument: height (default 1cm)
+
+\RequirePackage{graphicx}
+\RequirePackage{array}
+
+% Logo base path
+\def\csubeamer@vipath{assets/csu}
+
+% ---- Badge (circular seal with Chinese knot CSU) ----
+\newcommand{\csubadge}[1][1cm]{%
+  \includegraphics[height=#1]{\csubeamer@vipath/csu-badge.png}%
+}
+
+% ---- Wordmark (horizontal Chinese + English name) ----
+\newcommand{\csuwordmark}[1][0.8cm]{%
+  \includegraphics[height=#1]{\csubeamer@vipath/csu-wordmark.png}%
+}
+
+% ---- Vertical logo (badge + text stacked) ----
+\newcommand{\csuvertical}[1][2cm]{%
+  \includegraphics[height=#1]{\csubeamer@vipath/csu-vertical.png}%
+}
+
+% ---- Seal stack (badge + wordmark combined) ----
+\newcommand{\csusealstack}[1][1.5cm]{%
+  \includegraphics[height=#1]{\csubeamer@vipath/csu-seal-stack.png}%
+}
+
+% ---- Motto ----
+\newcommand{\csumotto}[1][0.8cm]{%
+  \includegraphics[height=#1]{\csubeamer@vipath/csu-motto.png}%
+}
+
+% ---- Secondary institute logo (badge + institute name) ----
+\newcommand{\secondaryinstlogo}[3][]{%
+  % #1: short institute (optional)
+  % #2: long institute
+  % #3: logo command
+  \hbox{%
+    \raggedright%
+    #3%
+    \if\IsEmpty{#2}%
+    \else%
+      \if\IsEmpty{#1}%
+        \if\IsEmpty{#3}\else%
+          {\hskip0.31cm\vrule width0.5pt}\hskip0.31cm%
+        \fi%
+        \vbox to 1cm{%
+          \vfill%
+          \hbox{%
+            \noindent%
+            \fontsize{7pt}{0pt}\selectfont\mdseries%
+            \begin{tabular}{@{}l@{}}
+              #2
+            \end{tabular}%
+          }%
+          \vskip-2pt%
+          \vfill%
+        }%
+      \else%
+        \if\IsEmpty{#3}\else%
+          {\hskip0.23cm\vrule width0.5pt}\hskip0.23cm%
+        \fi%
+        \vbox to 1cm{%
+          \def\\{}%
+          \vfill
+          \offinterlineskip
+          \hbox{%
+            \fontsize{13pt}{0pt}\selectfont%
+            \mdseries\sffamily #2%
+          }
+          \vskip0.08cm%
+          \hbox{%
+            \fontsize{5pt}{0pt}\selectfont%
+            \mdseries #1%
+          }
+          \vskip-\prevdepth\vskip0.14cm%
+        }%
+      \fi%
+    \fi%
+  }%
+}
+
+% ============================================================================
+% Decorative Elements
+% ============================================================================
+
+% ---- Tag label (hexagonal badge for section numbers etc.) ----
+\providecommand{\stamptext}[2][structure]{
+  {
+    \providecolor{#1}{named}{csuBluePrimary}
+    \tikzset{external/export=false}
+    \begin{tikzpicture}[baseline=(nodetext.base)]
+      \node [white] (nodetext) at (0,0) {#2};
+      \pgfextracty{\csubeamer@h}{\pgfpointanchor{nodetext}{north}}%
+      \pgfextracty{\pgf@ya}{\pgfpointanchor{nodetext}{south}}%
+      \addtolength{\csubeamer@h}{-\pgf@ya}
+      \scoped[on background layer]
+        \fill [#1, rounded corners=2pt]
+          (-1.1*\csubeamer@h,-0.5*\csubeamer@h)
+          rectangle
+          (1.1*\csubeamer@h,0.5*\csubeamer@h);
+    \end{tikzpicture}
+  }
+}
+
+% ---- Accent line (gold decorative rule) ----
+\newcommand{\accentrule}[1][\textwidth]{%
+  \tikzset{external/export=false}%
+  \begin{tikzpicture}
+    \draw[csuBlueTertiary, line width=0.8pt] (0,0) -- (#1,0);
+  \end{tikzpicture}%
+}
+
+% ---- Thin decorative rule ----
+\newcommand{\thinrule}[2][cprimary]{%
+  \tikzset{external/export=false}%
+  \begin{tikzpicture}
+    \draw[#1, line width=0.4pt] (0,0) -- (#2,0);
+  \end{tikzpicture}%
+}
+
+\endinput
+%%
+%% End of file `csuvi.sty'.

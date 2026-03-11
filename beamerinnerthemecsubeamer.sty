@@ -1,0 +1,412 @@
+%%
+%% This is file `beamerinnerthemecsubeamer.sty',
+%% Inner theme for CSUBeamer.
+%% Handles: cover pages, lists, blocks, TOC, code blocks, highlights.
+%%
+%% Copyright (C) 2026 Central South University
+%% Licensed under the Apache License, Version 2.0.
+%%
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{beamerinnerthemecsubeamer}[2026/03/11 v1.0.0 csubeamer inner theme]
+
+\RequirePackage{csuvi}
+
+% ============================================================================
+% Options
+% ============================================================================
+
+\DefineOption{inner}{cover}{formal}
+\DefineOption{inner}{cover}{academic}
+\DefineOption{inner}{cover}{minimal}
+\DefineOption{inner}{cover}{custom}
+% Compatibility aliases
+\DefineOption{inner}{cover}{maxplus}
+\DefineOption{inner}{cover}{max}
+\DefineOption{inner}{cover}{min}
+\DefineOption{inner}{cover}{my}
+\ExecuteOptionsBeamer{formal}
+
+\DeclareOptionBeamer{zh}{\def\csubeamer@inner@lang{zh}}
+\DeclareOptionBeamer{en}{\def\csubeamer@inner@lang{en}}
+\@ifclassloaded{ctexbeamer}{\ExecuteOptionsBeamer{zh}}{
+  \ExecuteOptionsBeamer{en}}
+
+\DefineOption{inner}{color}{blue}
+\DefineOption{inner}{color}{red}
+\ExecuteOptionsBeamer{blue}
+
+\ProcessOptionsBeamer
+
+% Map compatibility aliases
+\def\csubeamer@tmp@maxplus{maxplus}
+\def\csubeamer@tmp@max{max}
+\def\csubeamer@tmp@min{min}
+\def\csubeamer@tmp@my{my}
+\ifx\csubeamer@inner@cover\csubeamer@tmp@maxplus
+  \def\csubeamer@inner@cover{formal}\fi
+\ifx\csubeamer@inner@cover\csubeamer@tmp@max
+  \def\csubeamer@inner@cover{academic}\fi
+\ifx\csubeamer@inner@cover\csubeamer@tmp@min
+  \def\csubeamer@inner@cover{minimal}\fi
+\ifx\csubeamer@inner@cover\csubeamer@tmp@my
+  \def\csubeamer@inner@cover{custom}\fi
+
+% ---- Pass language to cover ----
+\PassOptionsToPackage{\csubeamer@inner@lang}{csucover}
+
+% ---- Ensure semantic colors are defined ----
+\if\EqualOption{inner}{color}{blue}
+  \colorlet{cprimary}{csuBluePrimary}
+  \colorlet{csecondary}{csuBlueSecondary}
+  \colorlet{ctertiary}{csuBlueTertiary}
+  \colorlet{cquaternary}{white}
+\else
+  \colorlet{cprimary}{csuRedPrimary}
+  \colorlet{csecondary}{csuRedSecondary}
+  \colorlet{ctertiary}{csuRedTertiary}
+  \colorlet{cquaternary}{black}
+\fi
+
+% ============================================================================
+% tcolorbox
+% ============================================================================
+
+\RequirePackage{tcolorbox}
+\tcbuselibrary{skins}
+\tcbuselibrary{listingsutf8}
+\tcbset{shield externalize}
+
+% ============================================================================
+% Load cover library
+% ============================================================================
+
+\RequirePackage{csucover}
+
+% ============================================================================
+% Logo template selection
+% ============================================================================
+
+\setbeamertemplate{logo}[\csubeamer@inner@cover]
+
+% ============================================================================
+% Background
+% ============================================================================
+
+\newcommand{\bgcenterbox}[1]{%
+  \parbox[c][1.1\paperheight][c]{\paperwidth}{%
+    \centering #1%
+  }%
+}
+
+% ============================================================================
+% Cover page dispatching
+% ============================================================================
+
+\newdimen\beamer@sidebarwidth
+\beamer@sidebarwidth=0em
+
+\def\coverpage#1{%
+  {%
+    \tikzset{external/export=false}%
+    \setlength{\parindent}{0em}%
+    \ifdim\beamer@sidebarwidth=0em %
+      \usebeamertemplate*{#1}%
+    \else
+      \hspace*{-0.5\beamer@sidebarwidth}\parbox[t]{\textwidth}{%
+        \usebeamertemplate*{#1}%
+      }%
+    \fi
+  }%
+}
+
+\def\definecover#1{%
+  \expandafter\def\csname #1page\endcsname{%
+    \coverpage{#1 page}%
+  }%
+  \expandafter\def\csname make#1\endcsname{%
+    {%
+      \def\beamer@writeslidentry{\clearpage\beamer@notesactions}%
+      \ifbeamer@inframe\csname #1page\endcsname\else
+        \begin{frame}[plain]
+          \csname #1page\endcsname
+        \end{frame}\fi
+    }%
+  }%
+}
+
+\definecover{title}
+\definecover{bottom}
+
+\setbeamertemplate{title page}[\csubeamer@inner@cover]
+\setbeamertemplate{bottom page}[\csubeamer@inner@cover]
+
+\definecover{part}
+\definecover{section}
+\definecover{subsection}
+
+\defbeamertemplateparent{sectioning pages}{part page,section page,subsection page}{}
+\setbeamertemplate{sectioning pages}[\csubeamer@inner@cover]
+
+\AtBeginPart{%
+  \makepart
+}
+
+% ============================================================================
+% Lists
+% ============================================================================
+
+\setbeamertemplate{items}[circle]
+\setlength\leftmargini{1.4em}
+\setlength\leftmarginii{1.4em}
+\setlength\leftmarginiii{1.4em}
+\setbeamersize{description width=0.72em}
+
+% ============================================================================
+% Table of Contents
+% ============================================================================
+
+\defbeamertemplate{section in toc}{stamp}{%
+  \vspace{2.5pt}\leavevmode\leftskip=8mm%
+  \stamptext[structure]{\inserttocsectionnumber}%
+  \hspace{0.3em}\inserttocsection\par\vspace{0.5pt}%
+}
+\defbeamertemplate{subsection in toc}{stamp}{%
+  \vspace{1.5pt}\leavevmode\hspace{36mm}\inserttocsubsection\par%
+}
+\defbeamertemplate{subsubsection in toc}{stamp}{%
+  \leavevmode\hspace{40mm}\normalsize\usebeamerfont{subsection in toc}%
+  \usebeamerfont{subsubsection in toc}%
+  \inserttocsubsubsection\par%
+}
+\setbeamertemplate{sections/subsections in toc}[stamp]
+
+% ============================================================================
+% Blocks
+% ============================================================================
+
+\def\csubeamer@tmp@minimal{minimal}
+\ifx\csubeamer@inner@cover\csubeamer@tmp@minimal\else
+  \setbeamertemplate{blocks}[rounded]
+\fi
+
+% ============================================================================
+% Bibliography list
+% ============================================================================
+
+\newenvironment{bibliolist}[1]{%
+  \begin{thebibliography}{#1}
+    \let\olditem\item%
+    \def\item{\def\newblock{\beamer@newblock}\olditem}
+    \setbeamertemplate{bibliography item}[text]
+    \newcommand{\articleitem}{%
+      \item[{\setbeamertemplate{bibliography item}[article]%
+      \usebeamertemplate{bibliography item}}]%
+      \newblock%
+    }
+    \newcommand{\bookitem}{%
+      \item[{\setbeamertemplate{bibliography item}[book]%
+      \usebeamertemplate{bibliography item}}]%
+      \newblock%
+    }
+    \newcommand{\onlineitem}{%
+      \item[{\setbeamertemplate{bibliography item}[online]%
+      \usebeamertemplate{bibliography item}}]%
+      \newblock%
+    }
+}{%
+  \end{thebibliography}
+}
+
+% ============================================================================
+% Highlight & Paragraph
+% ============================================================================
+
+\newcommand<>{\highlight}[2][structure]{%
+  \only#3{%
+    \textcolor{white}{\colorbox{#1}{#2}}}}
+
+\providecommand{\paragraph}[1]{%
+  \textcolor{white}{\colorbox{structure}{#1}}\space}
+
+% ============================================================================
+% Stamp box (decorative tcolorbox with rounded border)
+% ============================================================================
+
+\newtcolorbox{stampbox}[1][cprimary]{%
+  capture=hbox,
+  enhanced,
+  frame empty,
+  interior empty,
+  sharp corners,
+  top=0.24em,bottom=0.24em,left=0.24em,right=0.24em,
+  boxsep=0em,
+  borderline={0.6pt}{0em}{#1}
+}
+
+% ============================================================================
+% Stamp block (numbered block with accent)
+% ============================================================================
+
+\newcounter{stampblockcnt}
+\defbeamertemplate*{block stamp begin}{csubeamer}{%
+  \par\vskip\medskipamount%
+  \begin{beamercolorbox}[colsep*=.75ex]{block body stamp}%
+    {\leavevmode\centering\hskip-2em\bfseries%
+    \stamptext[structure]{\insertstampnum}%
+    \alert{\insertblocktitle}\par\vskip1ex}
+    {\usebeamercolor[fg]{structure}\hrule\@height.04em}
+    \vskip1ex
+}
+\defbeamertemplate*{block stamp end}{csubeamer}{%
+  \end{beamercolorbox}\vskip2.5ex%
+}
+\setbeamertemplate{block stamp begin}[csubeamer]
+\setbeamertemplate{block stamp end}[csubeamer]
+
+\newenvironment<>{stampblock}[2][%
+  \stepcounter{stampblockcnt}%
+  \arabic{stampblockcnt}]{%
+  \begin{actionenv}#3%
+    \def\insertstampnum{#1}%
+    \def\insertblocktitle{#2}%
+    \usebeamertemplate{block stamp begin}}
+  {\par%
+    \usebeamertemplate{block stamp end}%
+  \end{actionenv}}
+
+% ============================================================================
+% Code blocks (listings + tcolorbox)
+% ============================================================================
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{cprimary},%
+  stringstyle=\color{csecondary},%
+  commentstyle=\color{ctertiary!50!gray},%
+  columns=flexible,
+  extendedchars=false,
+  showstringspaces=false,
+  showspaces=false,
+  breaklines
+}
+
+\newtcblisting{codeblock}[2][]{
+  listing only,
+  listing engine=listings,
+  listing options={
+    numbers=left,
+    numberstyle=\color{cprimary!80}\ttfamily\scriptsize,
+    numbersep=5pt,
+    aboveskip=0pt,
+    belowskip=0pt,
+    #1,
+  },
+  enhanced,
+  sharp corners,
+  top=0mm,
+  bottom=0mm,
+  right*=0.5mm,
+  title=#2,
+  colback=cprimary!5,
+  colframe=cprimary!80,
+  overlay={
+    \begin{tcbclipinterior}\fill[cprimary!20]%
+      (frame.south west) rectangle ([xshift=5.5mm]frame.north west);
+    \end{tcbclipinterior}
+  }
+}
+
+\newcommand<>{\highlightline}{%
+  \only#1{%
+    \rlap{%
+      \color{structure!25}%
+      \rule[-\dp\strutbox]{\linewidth}{\baselineskip}}}}
+
+\newtcbinputlisting{\codeblockinput}[3][]{
+  listing only,
+  listing engine=listings,
+  listing options={
+    numbers=left,
+    numberstyle=\color{cprimary!80}\ttfamily\scriptsize,
+    numbersep=5pt,
+    aboveskip=0pt,
+    belowskip=0pt,
+    #1,
+  },
+  listing file=#3,
+  enhanced,
+  sharp corners,
+  top=0mm,
+  bottom=0mm,
+  right*=0.5mm,
+  title=#2,
+  colback=cprimary!5,
+  colframe=cprimary!80,
+  overlay={
+    \begin{tcbclipinterior}\fill[cprimary!20]%
+      (frame.south west) rectangle ([xshift=5.5mm]frame.north west);
+    \end{tcbclipinterior}
+  }
+}
+
+% ============================================================================
+% pgfplots integration
+% ============================================================================
+
+\AtEndPreamble{%
+  \@ifpackageloaded{pgfplots}{%
+    \pgfplotsset{
+      compat=newest,
+      every axis/.style={
+        font=\small\sffamily,
+        cycle multi list={
+            mark options={thick}\nextlist
+            mark list\nextlist
+            cprimary,csecondary,ctertiary\nextlist
+          },
+        height=0.5*\the\paperheight,
+        axis line style={cprimary,thin},
+        every tick label/.style={
+            cprimary,
+            font=\small,
+            /pgf/number format/assume math mode=true
+          },
+        grid style={cprimary!10},
+        tick style={cprimary!50},
+        minor tick style={cprimary!30},
+        xlabel style={cprimary},
+        ylabel style={cprimary},
+        zlabel style={cprimary},
+        legend style={
+            draw={cprimary},
+            thin,
+            nodes={cprimary}
+          },
+        thick,
+      },
+    }
+  }{}
+  \@ifpackageloaded{pgfplotstable}{%
+    \RequirePackage{colortbl}
+    \RequirePackage{booktabs}
+    \def\zapcolorreset{\let\reset@color\relax\ignorespaces}
+    \def\colorrows#1{\noalign{\aftergroup\zapcolorreset#1}\ignorespaces}
+    \pgfplotstableset{
+      col sep=comma,
+      every table/.style={font={\small\sffamily}},
+      every head row/.style={
+        before row={
+          \arrayrulecolor{cprimary}
+          \toprule
+          \colorrows{\color{cprimary}}
+        },
+        after row={\midrule\colorrows{\color{black}}},
+      },
+      every last row/.style={after row=\bottomrule},
+    }
+  }{}
+}
+
+\endinput
+%%
+%% End of file `beamerinnerthemecsubeamer.sty'.
