@@ -1,0 +1,17 @@
+%%
+%% Legacy compatibility shim for pre-Gotham inner theme entry points.
+%%
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{beamerinnerthemecsubeamer}[2026/03/11 v4.0.0 Legacy compatibility wrapper for the Gotham-based CSU theme]
+
+\DeclareOptionBeamer*{\PassOptionsToPackage{\CurrentOption}{beamerthemecsubeamer}}
+\ProcessOptionsBeamer
+
+\PackageWarningNoLine{beamerinnerthemecsubeamer}{
+  The legacy inner theme entry point is deprecated.\MessageBreak
+  Load \string\usetheme{csubeamer} instead; forwarding to the\MessageBreak
+  Gotham-based CSU theme now
+}
+
+\RequirePackage{beamerthemecsubeamer}
+\endinput
