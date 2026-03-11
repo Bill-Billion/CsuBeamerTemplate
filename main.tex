@@ -1,143 +1,286 @@
 % !TeX program = xelatex
 % !TeX encoding = UTF-8
 
-\documentclass[aspectratio=169,fontset=fandol]{ctexbeamer}
+%%
+%% CSUBeamer 示例文档
+%% Central South University Beamer Template
+%%
+%% 使用 formal/academic/minimal 切换封面风格
+%% 使用 blue/red 切换主色调
+%% 使用 light/dark 切换亮/暗色模式
+%% 使用 miniframes/infolines/sidebar/default 等切换导航样式
+%% 使用 topright/bottomright 切换Logo位置
+%%
 
-\usepackage{amsmath}
-\usepackage{array}
-\usepackage{booktabs}
-\usepackage{graphicx}
+\documentclass[xcolor=table,dvipsnames,svgnames,aspectratio=169,fontset=fandol]{ctexbeamer}
+% 纯英文幻灯片可改用 beamer 文档类
+% 在 Overleaf/Prism 平台编译时，可能需要添加 fontset=ubuntu 选项
+
 \usepackage{tikz}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{listings}
+\usepackage{multicol}
+\usepackage{hyperref}
 
-\usetheme{csubeamer}
-\graphicspath{{assets/csu/}}
+\graphicspath{{assets/csu/}{figures/}}
 
-\title[CSUBeamer]{中南大学 Beamer 模板}
-\subtitle{基于 Gotham 的校级汇报版式}
-\author[张三]{张三}
-\institute[Central South University]{中南大学\\计算机学院}
+\usetheme[formal]{csubeamer}
+% 可选组合示例：
+%   \usetheme[formal,blue,light]{csubeamer}   — 蓝色正式版（默认）
+%   \usetheme[academic,blue]{csubeamer}        — 蓝色学术版
+%   \usetheme[minimal,blue]{csubeamer}         — 蓝色简约版
+%   \usetheme[formal,red]{csubeamer}           — 红色正式版
+%   \usetheme[formal,dark]{csubeamer}          — 深色模式
+
+\author{张三}
+\institute[中南大学]{中南大学~~计算机学院}
 \date{\today}
-\titlegraphic{\includegraphics[width=.18\paperwidth]{csu-seal-stack.png}}
+
+\title[CSUBeamer 示例]{中南大学 Beamer 模板}
+\subtitle{CSUBeamer v1.0.0 示例文档}
 
 \begin{document}
 
+% ---- 节目录 ----
+\AtBeginSection[]{
+  \begin{frame}
+    \tableofcontents[currentsection,subsectionstyle=show/show/hide]
+  \end{frame}
+}
+
+% ============================================================================
+% 标题页
+% ============================================================================
+
 \maketitle
+
+% ============================================================================
+% 目录
+% ============================================================================
 
 \begin{frame}{目录}
   \tableofcontents[hideallsubsections]
 \end{frame}
 
-\section{设计目标}
+% ============================================================================
+\section{模板介绍}
+% ============================================================================
 
-\begin{frame}{模板定位}
+\begin{frame}{CSUBeamer 特性}
   \begin{itemize}
-    \item 以 Gotham 的排版框架为底座，保留其简洁、现代、易扩展的结构优势。
-    \item 将主视觉替换为中南大学专属配色、校徽、字标与封面布局，避免继续沿用旧版模板骨架。
-    \item 让模板在答辩、组会、课程展示和学术报告场景下都能直接使用，不需要额外手工修版。
+    \item 完全独立的主题架构，不依赖任何第三方 Beamer 主题
+    \item 基于中南大学官方 VI 标准色 —— 中南蓝 RGB(24, 98, 153)
+    \item 三种封面风格：\textbf{formal}（正式答辩）、\textbf{academic}（学术报告）、\textbf{minimal}（日常汇报）
+    \item 支持 blue/red 双色系 + light/dark 明暗切换
+    \item 9 种导航栏样式（miniframes、infolines、sidebar 等）
+    \item 内置代码块、高亮、参考文献等功能组件
   \end{itemize}
 \end{frame}
 
-\begin{frame}{视觉策略}
-  \begin{columns}[T,totalwidth=\textwidth]
-    \begin{column}{0.58\textwidth}
-      \begin{block}{版式原则}
-        \begin{itemize}
-          \item 默认采用中南大学蓝色主色调，并保留亮色正文版式。
-          \item 标题页与分节页使用大面积识别色块，正文页保持留白和信息密度平衡。
-          \item 页眉进度条、页脚信息和右上角校徽统一来自 Gotham 的组件体系。
-        \end{itemize}
+\begin{frame}{架构设计}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{标准四层架构}
+        \begin{enumerate}
+          \item \texttt{beamerthemecsubeamer} — 入口
+          \item \texttt{beamercolortheme} — 颜色
+          \item \texttt{beamerfonttheme} — 字体
+          \item \texttt{beamerinnertheme} — 内部
+          \item \texttt{beameroutertheme} — 外部
+        \end{enumerate}
       \end{block}
     \end{column}
-    \begin{column}{0.38\textwidth}
-      \includegraphics[width=\linewidth]{csu-wordmark.png}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-\section{版式示例}
-
-\begin{frame}{内容页布局}
-  \begin{columns}[T,totalwidth=\textwidth]
-    \begin{column}{0.52\textwidth}
-      \begin{alertblock}{适合汇报的信息组织}
-        \begin{itemize}
-          \item 一页一个核心结论
-          \item 左右分栏展示方法与结果
-          \item 用 block / alertblock / exampleblock 区分信息层级
-        \end{itemize}
-      \end{alertblock}
-      \begin{exampleblock}{推荐写法}
-        让标题直接表达结论，让正文承载证据，而不是把标题写成章节名的重复。
+    \begin{column}{0.48\textwidth}
+      \begin{block}{专用模块}
+        \begin{enumerate}
+          \item \texttt{csuvi.sty} — VI 视觉库
+          \item \texttt{csucover.sty} — 封面模板库
+        \end{enumerate}
+      \end{block}
+      \begin{exampleblock}{Logo 系统}
+        提供 \texttt{\textbackslash csubadge}、\texttt{\textbackslash csuwordmark}
+        等统一接口
       \end{exampleblock}
     \end{column}
-    \begin{column}{0.44\textwidth}
-      \begin{block}{配色示意}
-        \begin{tabular}{>{\raggedright\arraybackslash}p{0.42\linewidth}p{0.42\linewidth}}
-          主色 & 中南大学蓝 \\
-          强调色 & 绿色进度条 / 高亮线 \\
-          背景 & 浅色留白正文 \\
-          导航 & Gotham 进度组件 \\
-        \end{tabular}
-      \end{block}
-    \end{column}
   \end{columns}
 \end{frame}
 
-\begin{frame}{公式与数据}
-  \begin{block}{示例公式}
-    \[
-      \hat{\theta}
-      =
-      \arg\min_{\theta \in \Theta}
-      \sum_{i=1}^{n}\left(y_i - f_{\theta}(x_i)\right)^2
-      + \lambda \lVert \theta \rVert_2^2
-    \]
+% ============================================================================
+\section{使用示例}
+% ============================================================================
+
+\subsection{文本与列表}
+
+\begin{frame}{文本排版示例}
+  中南大学（Central South University）坐落于湖南省长沙市，是教育部直属全国重点大学，
+  位列国家"双一流"建设高校。
+
+  \begin{itemize}
+    \item 一级列表项目
+      \begin{itemize}
+        \item 二级列表项目
+          \begin{itemize}
+            \item 三级列表项目
+          \end{itemize}
+      \end{itemize}
+    \item 另一个一级列表项目
+  \end{itemize}
+
+  \begin{enumerate}
+    \item 有序列表第一项
+    \item 有序列表第二项
+    \item 有序列表第三项
+  \end{enumerate}
+\end{frame}
+
+\subsection{Block 环境}
+
+\begin{frame}{Block 环境展示}
+  \begin{block}{标准 Block}
+    这是标准 block 环境，使用主色调背景。
+    适合展示定理、定义等内容。
   \end{block}
 
-  \vspace{0.4em}
+  \begin{alertblock}{Alert Block}
+    这是 alertblock 环境，使用辅助色背景。
+    适合展示需要注意的内容。
+  \end{alertblock}
 
-  \begin{exampleblock}{结果展示}
-    \begin{table}
-      \centering
-      \begin{tabular}{lcc}
-        \toprule
-        模型 & 准确率 & 推理时延 \\
-        \midrule
-        Baseline & 91.2\% & 28 ms \\
-        CSU Theme Demo & 94.7\% & 19 ms \\
-        \bottomrule
-      \end{tabular}
-    \end{table}
+  \begin{exampleblock}{Example Block}
+    这是 exampleblock 环境，使用第三色背景。
+    适合展示示例内容。
   \end{exampleblock}
 \end{frame}
 
-\section{使用方式}
+\subsection{公式与表格}
 
-\begin{frame}{最小示例}
-  \begin{block}{推荐入口}
-    {\small\ttfamily
-    \textbackslash documentclass[aspectratio=169,fontset=fandol]\{ctexbeamer\}\\
-    \textbackslash usetheme\{csubeamer\}\\
-    \textbackslash title\{答辩题目\}\\
-    \textbackslash author\{姓名\}\\
-    \textbackslash begin\{document\}\\
-    \hspace*{1.2em}\textbackslash maketitle\\
-    \hspace*{1.2em}\textbackslash section\{研究内容\}\\
-    \hspace*{1.2em}\textbackslash begin\{frame\}\{结论\}\\
-    \hspace*{2.4em}这里填写正文。\\
-    \hspace*{1.2em}\textbackslash end\{frame\}\\
-    \textbackslash end\{document\}}
+\begin{frame}{数学公式}
+  \begin{block}{贝叶斯公式}
+    \[
+      P(\theta \mid \mathbf{x}) = \frac{P(\mathbf{x} \mid \theta) \, P(\theta)}
+      {\int P(\mathbf{x} \mid \theta') \, P(\theta') \, d\theta'}
+    \]
+  \end{block}
+
+  \begin{block}{矩阵运算}
+    \[
+      \mathbf{A} = \begin{pmatrix}
+        a_{11} & a_{12} & \cdots & a_{1n} \\
+        a_{21} & a_{22} & \cdots & a_{2n} \\
+        \vdots & \vdots & \ddots & \vdots \\
+        a_{m1} & a_{m2} & \cdots & a_{mn}
+      \end{pmatrix}
+    \]
   \end{block}
 \end{frame}
 
-\begin{frame}{可调选项}
-  \begin{itemize}
-    \item `\texttt{\textbackslash usetheme\{csubeamer\}}`：默认蓝色、亮色正文、自定义签名式封面。
-    \item `\texttt{\textbackslash usetheme[dark]\{csubeamer\}}`：切换为深色正文环境。
-    \item `\texttt{\textbackslash usetheme[max]\{csubeamer\}}`：使用 Gotham 原生 split-vertical 封面。
-    \item `\texttt{\textbackslash gothamset\{...\}}`：继续使用 Gotham 的底层 key 做高级定制。
-  \end{itemize}
+\begin{frame}{表格示例}
+  \begin{table}
+    \centering
+    \caption{实验结果对比}
+    \begin{tabular}{lccc}
+      \toprule
+      \textbf{方法} & \textbf{准确率} & \textbf{F1 值} & \textbf{推理时延} \\
+      \midrule
+      Baseline     & 91.2\%           & 0.896         & 28 ms             \\
+      Method A     & 93.5\%           & 0.921         & 32 ms             \\
+      Method B     & 94.7\%           & 0.938         & 19 ms             \\
+      \textbf{Ours}& \textbf{96.1\%}  & \textbf{0.955}& \textbf{15 ms}    \\
+      \bottomrule
+    \end{tabular}
+  \end{table}
 \end{frame}
+
+% ============================================================================
+\section{高级功能}
+% ============================================================================
+
+\begin{frame}{高亮与标签}
+  CSUBeamer 提供了多种标注工具：
+
+  \begin{itemize}
+    \item 使用 \texttt{\textbackslash highlight} 命令：
+          \highlight{这是高亮文本}
+    \item 使用 \texttt{\textbackslash highlight} 自定义颜色：
+          \highlight[csecondary]{绿色高亮}
+    \item 使用 \texttt{\textbackslash paragraph} 命令：
+          \paragraph{标签文本} 后续正文
+  \end{itemize}
+
+  \begin{stampblock}{编号块标题}
+    stampblock 环境自动为 block 添加编号标签，
+    适合分步骤说明。
+  \end{stampblock}
+\end{frame}
+
+\begin{frame}{分栏布局}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{左栏内容}
+        分栏布局是学术报告中常用的排版方式，
+        可以并排展示方法与结果。
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{alertblock}{右栏内容}
+        右栏可以放置图表、代码或补充说明。
+        两栏宽度可以灵活调整。
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+
+  \vskip1em
+
+  \begin{exampleblock}{全宽内容}
+    分栏下方可以继续放置全宽的内容区域。
+  \end{exampleblock}
+\end{frame}
+
+% ============================================================================
+\section{使用方法}
+% ============================================================================
+
+\begin{frame}[fragile]{快速开始}
+  \begin{block}{最小示例}
+    {\scriptsize\ttfamily
+      \textbackslash documentclass[aspectratio=169]\{ctexbeamer\}\\
+      \textbackslash usetheme[formal]\{csubeamer\}\\
+      \textbackslash title\{报告标题\}~~
+      \textbackslash author\{姓名\}~~
+      \textbackslash institute\{中南大学~~学院名\}\\
+      \textbackslash begin\{document\}\\
+      \hspace*{1em}\textbackslash maketitle~~
+      \textbackslash section\{第一节\}\\
+      \hspace*{1em}\textbackslash begin\{frame\}\{帧标题\}~~正文内容~~\textbackslash end\{frame\}\\
+      \hspace*{1em}\textbackslash makebottom~~
+      \textbackslash end\{document\}
+    }
+  \end{block}
+\end{frame}
+
+\begin{frame}{选项说明}
+  \begin{table}
+    \centering
+    \begin{tabular}{lll}
+      \toprule
+      \textbf{选项} & \textbf{取值} & \textbf{说明} \\
+      \midrule
+      封面风格  & formal / academic / minimal / custom & 默认 formal \\
+      色彩方案  & blue / red                           & 默认 blue   \\
+      明暗模式  & light / dark                         & 默认 light  \\
+      语言      & zh / en                              & 自动检测    \\
+      导航      & miniframes / infolines / sidebar ... & 默认 miniframes \\
+      Logo 位置 & topright / bottomright               & 随封面变化  \\
+      \bottomrule
+    \end{tabular}
+  \end{table}
+\end{frame}
+
+% ============================================================================
+% 结束页
+% ============================================================================
 
 \makebottom
 

@@ -1,67 +1,168 @@
 # CSUBeamer
 
-`CSUBeamer` 现已改为一套基于 `beamertheme-gotham` 的中南大学专用 Beamer 模板。
+[![GitHub](https://img.shields.io/github/license/Bill-Billion/CsuBeamerTemplate)](LICENSE.txt)
+[![XeLaTeX](https://img.shields.io/badge/compiler-XeLaTeX-blue)](https://www.tug.org/xetex/)
 
-这次改造不再沿用旧版 `CsuBeamerTemplate` 的 inner/outer theme 骨架，而是直接以 Gotham 的字体、配色、页脚、进度条和分节页机制为底座，在其上叠加中南大学的视觉识别元素。
+CSUBeamer 是中南大学的 Beamer 演示文稿模板。基于中南大学官方视觉识别标准 (VI) 设计，采用标准 Beamer 四层主题架构，提供 **formal / academic / minimal** 三种封面风格、**blue / red** 双色系、**light / dark** 明暗模式，以及 9 种导航栏样式。
 
-## 当前默认风格
+本仓库包含 CSUBeamer 主题宏包和两个示例文档（`main.tex` 通用示例、`report.tex` 学术报告模板）。
 
-- 主色：中南大学蓝
-- 正文：亮色背景，适合答辩与课程汇报
-- 标题页：定制的 CSU 签名式封面
-- 分节页：定制 CSU 版 section page
-- 页眉页脚：沿用 Gotham 的进度条和页脚布局
+## 展示
 
-推荐入口：
+<p align="center">
+  <img src="figures/cover-formal.png" width="80%" alt="CSUBeamer Formal 封面"/>
+</p>
+
+<p align="center">
+  <img src="figures/content-sample.png" width="80%" alt="CSUBeamer 内容页"/>
+</p>
+
+<p align="center">
+  <img src="figures/bottom-formal.png" width="80%" alt="CSUBeamer 结束页"/>
+</p>
+
+## 快速上手
+
+编辑 `main.tex` 即可开始使用。下面是一个最小示例：
+
+<details>
+<summary>点击展开代码片段</summary>
 
 ```latex
-\usetheme{csubeamer}
+% !TeX program = xelatex
+\documentclass[aspectratio=169,fontset=fandol]{ctexbeamer}
+% 纯英文幻灯片可改用 beamer 文档类
+
+\usetheme[formal]{csubeamer}
+% 可选组合：
+%   formal / academic / minimal  — 封面风格
+%   blue / red                   — 主色调
+%   light / dark                 — 明暗模式
+
+\title{报告标题}
+\subtitle{副标题}
+\author{姓名}
+\institute{中南大学~~学院名}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\section{第一节}
+\begin{frame}{帧标题}
+  正文内容
+\end{frame}
+
+\makebottom
+
+\end{document}
 ```
 
-## 可选项
+</details>
+
+## 使用方法
+
+### 模板下载与编译
+
+**在线平台 (Overleaf / TeXPage)**
+
+1. 下载本仓库压缩包（页面右上角 Code → Download Zip），上传至在线平台。
+2. 设置编译器为 **XeLaTeX**。
+3. 如遇字体问题，可在 `\documentclass` 选项中添加 `fontset=ubuntu`。
+
+**本地使用**
+
+1. 安装 TeX Live 或 MiKTeX。
+2. 克隆仓库：
+
+   ```bash
+   git clone https://github.com/Bill-Billion/CsuBeamerTemplate.git
+   ```
+
+3. 编译：
+
+   ```bash
+   make build          # 编译 main.tex
+   make report         # 编译 report.tex
+   ```
+
+   或直接使用 `latexmk`：
+
+   ```bash
+   latexmk -xelatex main.tex
+   ```
+
+## 选项说明
+
+| 选项类别 | 取值 | 说明 |
+| :------- | :--- | :--- |
+| 封面风格 | `formal` / `academic` / `minimal` / `custom` | 默认 `formal`，分别对应正式答辩、学术报告、日常汇报、自定义 |
+| 色彩方案 | `blue` / `red` | 默认 `blue`，中南蓝 RGB(24,98,153) |
+| 明暗模式 | `light` / `dark` | 默认 `light` |
+| 语言 | `zh` / `en` | 自动检测（`ctexbeamer` → 中文，`beamer` → 英文） |
+| 导航栏 | `miniframes` / `infolines` / `sidebar` / `default` / `smoothbars` / `split` / `shadow` / `tree` / `smoothtree` | 默认 `miniframes` |
+| Logo 位置 | `topright` / `bottomright` | 默认 `topright` |
+
+使用逗号分隔即可组合多个选项：
 
 ```latex
-\usetheme[dark]{csubeamer}
+\usetheme[formal,blue,light]{csubeamer}
+\usetheme[academic,red,dark]{csubeamer}
+\usetheme[minimal,blue,infolines]{csubeamer}
 ```
 
-- `dark`：切换为深色正文背景
-- `red`：切换为红色主色变体
-- `max`：使用 Gotham 原生 `splitvert` 封面
-- `min`：使用 Gotham 原生简洁封面
-- `zh` / `en`：切换结束页文案语言
+## 架构设计
 
-未被 `csubeamer` 自身消费的选项会继续透传给 Gotham，因此仍然可以结合：
+CSUBeamer 遵循标准 Beamer 四层主题架构：
 
-```latex
-\gothamset{
-  numbering=framenumber,
-  progressbar position=foot
-}
+```
+beamerthemecsubeamer.sty          主入口（选项分派）
+  ├─ beamercolorthemecsubeamer.sty  颜色主题（语义色 + 明暗切换）
+  ├─ beamerfontthemecsubeamer.sty   字体主题
+  ├─ beamerinnerthemecsubeamer.sty  内部主题（封面、列表、Block、代码块）
+  └─ beamerouterthemecsubeamer.sty  外部主题（导航栏、标题栏、页脚）
+
+csuvi.sty                         VI 视觉识别库（颜色、Logo 命令）
+csucover.sty                      封面模板库（3+1 种风格的标题/结束/节页）
 ```
 
 ## 目录说明
 
-- `beamerthemecsubeamer.sty`：新的主题入口，直接封装 Gotham
-- `beamerinner/outer/color/fontthemecsubeamer.sty`：旧入口兼容包装，统一转发到新的主题入口
-- `beamerthemegotham.sty` 及相关 `gotham` 文件：上游 Gotham 样式副本
-- `main.tex`：新的最小示例
-- `assets/csu/`：中南大学字标、校徽等视觉资源
-- `Makefile`：本地编译入口
+| 文件 / 目录 | 说明 |
+| :---------- | :--- |
+| `beamerthemecsubeamer.sty` | 主题入口，6 维选项系统 |
+| `beamercolorthemecsubeamer.sty` | 颜色主题，blue/red 双色系 + light/dark |
+| `beamerfontthemecsubeamer.sty` | 字体主题 |
+| `beamerinnerthemecsubeamer.sty` | 内部主题：封面分派、列表、Block、目录、代码块、stampblock |
+| `beamerouterthemecsubeamer.sty` | 外部主题：9 种导航栏、frametitle、页脚 |
+| `csuvi.sty` | 中南大学 VI 库：颜色定义、`\csubadge`、`\csuwordmark` 等 Logo 命令 |
+| `csucover.sty` | 封面模板库：formal/academic/minimal/custom × 标题页/结束页/节页 |
+| `assets/csu/` | 中南大学视觉资源（校徽、文字标、校训等 PNG） |
+| `main.tex` | 通用示例文档 |
+| `report.tex` | 学术报告模板 |
+| `figures/` | README 展示图片 |
 
-## 编译
+## 内置功能组件
 
-```bash
-make build
-```
+- **高亮**：`\highlight{文本}` / `\highlight[颜色]{文本}`
+- **标签段落**：`\paragraph{标签}` 后续正文
+- **编号块**：`\begin{stampblock}{标题} ... \end{stampblock}`
+- **装饰框**：`\begin{stampbox} ... \end{stampbox}`
+- **代码块**：`\begin{codeblock}[language=python]{标题} ... \end{codeblock}`
+- **代码文件导入**：`\codeblockinput[language=c]{标题}{file.c}`
+- **行高亮**：`\highlightline` （在代码块中使用）
+- **参考文献**：`\begin{bibliolist}{99} \articleitem / \bookitem / \onlineitem \end{bibliolist}`
+- **pgfplots 集成**：自动主题化坐标轴、cycle list
 
-或直接：
+## 兼容性
 
-```bash
-latexmk -xelatex -halt-on-error -outdir=build main.tex
-```
+- 支持 `maxplus` / `max` / `min` / `my` 作为封面风格的别名，对应 `formal` / `academic` / `minimal` / `custom`。
+- 支持 `ctexbeamer`（中文）和 `beamer`（英文）文档类。
+- 推荐使用 XeLaTeX 编译，默认 `fontset=fandol` 适用于大多数 TeX 发行版。
 
-## 说明
+## 许可证
 
-- 默认示例使用 `ctexbeamer + fontset=fandol`，便于在常见 TeX 环境下稳定编译中文。
-- 模板已经替换原有 `CsuBeamerTemplate` 的展示入口，直接以当前 `CSUBeamer/main.tex` 为示例文档。
-- 视觉资源来自仓库内现有的中南大学素材；若用于正式对外场景，请自行确认授权边界。
+- CSUBeamer 宏包使用 [Apache License 2.0](LICENSE.txt)。
+- 示例文档使用 CC-BY-SA 4.0 许可。
+- `assets/csu/` 目录中的校徽、校名等视觉资源由中南大学持有版权。校属各单位及个人以经营为目的使用视觉形象识别系统，须向学校申请使用许可。

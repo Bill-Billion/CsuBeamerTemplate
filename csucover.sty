@@ -1,0 +1,540 @@
+%%
+%% This is file `csucover.sty',
+%% Cover library for CSUBeamer.
+%% Provides title page, bottom page, and sectioning page templates
+%% for formal/academic/minimal/custom variants.
+%%
+%% Copyright (C) 2026 Central South University
+%% Licensed under the Apache License, Version 2.0.
+%%
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{csucover}[2026/03/11 v1.0.0 cover library for csubeamer]
+
+\RequirePackage{csuvi}
+
+% ---- Language option ----
+\DefineOption{cover}{lang}{zh}
+\DefineOption{cover}{lang}{en}
+\@ifclassloaded{ctexbeamer}{\ExecuteOptionsBeamer{zh}}{
+  \ExecuteOptionsBeamer{en}}
+\ProcessOptionsBeamer
+
+% ============================================================================
+% Logo templates
+% ============================================================================
+
+\defbeamertemplate*{logo}{formal}{\csubadge[0.9cm]}
+\defbeamertemplate*{logo}{academic}{\csubadge[1cm]}
+\if\EqualOption{cover}{lang}{zh}
+  \defbeamertemplate*{logo}{default}{\csuwordmark[0.7cm]}
+\else
+  \defbeamertemplate*{logo}{default}{\csuwordmark[0.7cm]}
+\fi
+
+% ============================================================================
+% Title graphic templates
+% ============================================================================
+
+\defbeamertemplate*{csutitlegraphic}{formal}{}
+\defbeamertemplate*{csutitlegraphic}{academic}{}
+\defbeamertemplate*{csutitlegraphic}{minimal}{}
+\defbeamertemplate*{csutitlegraphic}{custom}{}
+
+% ============================================================================
+% Thank-you text
+% ============================================================================
+
+\if\EqualOption{cover}{lang}{zh}%
+  \newcommand{\bottomthanks}{谢\,谢}
+\else%
+  \newcommand{\bottomthanks}{Thank You}
+\fi%
+
+% ============================================================================
+% TITLE PAGE: formal
+% ============================================================================
+% Full-page CSU Blue background, centered large badge watermark,
+% white text centered, gold accent lines, logos at bottom corners.
+
+\defbeamertemplate*{title page}{formal}[1][]
+{
+  \vbox{}
+  \usebeamercolor{palette primary}
+  \begin{tikzpicture}[remember picture, overlay]
+    % Full blue background
+    \fill [cprimary] (current page.south west) rectangle (current page.north east);
+    % Large badge watermark
+    \node [anchor=center, inner sep=0, opacity=0.08]
+      at (current page.center) {\csubadge[0.55\paperheight]};
+    % Gold accent line (upper)
+    \draw [ctertiary, line width=1pt]
+      ([yshift=0.12\paperheight]current page.west) ++(0.08\paperwidth,0)
+      -- ++(0.78\paperwidth,0);
+    % Title block
+    \node [anchor=north, text width=0.8\paperwidth, align=center]
+      at ([yshift=0.10\paperheight]current page.center) {%
+        {\color{white}\huge\bfseries\inserttitle\par}%
+        \ifx\insertsubtitle\@empty\else
+          \vskip0.4em%
+          {\color{white!85}\normalsize\insertsubtitle\par}%
+        \fi%
+      };
+    % Gold accent line (lower)
+    \draw [ctertiary, line width=1pt]
+      ([yshift=-0.16\paperheight]current page.west) ++(0.15\paperwidth,0)
+      -- ++(0.60\paperwidth,0);
+    % Author / institute / date block
+    \node [anchor=north, text width=0.7\paperwidth, align=center]
+      at ([yshift=-0.18\paperheight]current page.center) {%
+        {\color{white!95}\small\insertauthor\par}%
+        \ifx\insertinstitute\@empty\else
+          \vskip0.3em%
+          {\color{white!80}\small\insertinstitute\par}%
+        \fi%
+        \ifx\insertdate\@empty\else
+          \vskip0.3em%
+          {\color{white!70}\small\insertdate\par}%
+        \fi%
+      };
+    % Bottom-left: wordmark logo
+    \node [anchor=south west, inner sep=0]
+      at ([xshift=0.06\paperwidth, yshift=0.03\paperheight]current page.south west) {
+        \csuwordmark[0.55cm]};
+    % Bottom-right: badge
+    \node [anchor=south east, inner sep=0]
+      at ([xshift=-0.04\paperwidth, yshift=0.03\paperheight]current page.south east) {
+        \csubadge[0.8cm]};
+  \end{tikzpicture}
+  \vfill
+}
+
+% ============================================================================
+% TITLE PAGE: academic
+% ============================================================================
+% Upper blue band (35% height) with school logo, lower white area with
+% title/author info, right-bottom badge.
+
+\defbeamertemplate*{title page}{academic}[1][]
+{
+  \vbox{}
+  \usebeamercolor{palette primary}
+  \begin{tikzpicture}[remember picture, overlay]
+    % Upper blue band (top 40%)
+    \fill [cprimary] (current page.north west)
+      rectangle ([yshift=-0.40\paperheight]current page.north east);
+    % School name logo (top-left in blue area)
+    \node [anchor=north west, inner sep=0]
+      at ([xshift=0.06\paperwidth, yshift=-0.06\paperheight]current page.north west) {
+        \csuwordmark[0.6cm]};
+    % Badge watermark in blue area (right side)
+    \node [anchor=center, inner sep=0, opacity=0.10]
+      at ([xshift=0.30\paperwidth, yshift=-0.20\paperheight]current page.north) {
+        \csubadge[0.35\paperheight]};
+    % Gold divider line
+    \draw [ctertiary, line width=1.2pt]
+      ([xshift=0.06\paperwidth, yshift=-0.42\paperheight]current page.north west)
+      -- ([xshift=-0.04\paperwidth, yshift=-0.42\paperheight]current page.north east);
+    % Title (below blue band)
+    \node [anchor=north west, text width=0.75\paperwidth]
+      at ([xshift=0.06\paperwidth, yshift=-0.46\paperheight]current page.north west) {%
+        {\color{cprimary}\Large\bfseries\inserttitle\par}%
+        \ifx\insertsubtitle\@empty\else
+          \vskip0.3em%
+          {\color{csuGray}\normalsize\insertsubtitle\par}%
+        \fi%
+      };
+    % Author / institute / date
+    \node [anchor=south west, text width=0.65\paperwidth]
+      at ([xshift=0.06\paperwidth, yshift=0.06\paperheight]current page.south west) {%
+        {\color{black}\small\insertauthor\par}%
+        \ifx\insertinstitute\@empty\else
+          \vskip0.2em%
+          {\color{csuGray}\small\insertinstitute\par}%
+        \fi%
+        \ifx\insertdate\@empty\else
+          \vskip0.2em%
+          {\color{csuGray}\small\insertdate\par}%
+        \fi%
+      };
+    % Bottom-right badge
+    \node [anchor=south east, inner sep=0]
+      at ([xshift=-0.04\paperwidth, yshift=0.03\paperheight]current page.south east) {
+        \csubadge[0.9cm]};
+  \end{tikzpicture}
+  \vfill
+}
+
+% ============================================================================
+% TITLE PAGE: minimal
+% ============================================================================
+% White background, left blue vertical bar, title right-aligned to bar,
+% thin blue line, author/date below.
+
+\defbeamertemplate*{title page}{minimal}[1][]
+{
+  \vbox{}
+  \usebeamercolor{palette primary}
+  \begin{tikzpicture}[remember picture, overlay]
+    % Left vertical bar (8% page width)
+    \fill [cprimary] (current page.north west)
+      rectangle ([xshift=0.08\paperwidth]current page.south west);
+    % Title
+    \node [anchor=north west, text width=0.78\paperwidth]
+      at ([xshift=0.12\paperwidth, yshift=-0.20\paperheight]current page.north west) {%
+        {\color{cprimary}\Large\bfseries\inserttitle\par}%
+        \ifx\insertsubtitle\@empty\else
+          \vskip0.4em%
+          {\color{csuGray}\normalsize\insertsubtitle\par}%
+        \fi%
+      };
+    % Thin blue line
+    \draw [cprimary, line width=0.5pt]
+      ([xshift=0.12\paperwidth, yshift=-0.55\paperheight]current page.north west)
+      -- ([xshift=-0.12\paperwidth, yshift=-0.55\paperheight]current page.north east);
+    % Author / institute / date
+    \node [anchor=north west, text width=0.7\paperwidth]
+      at ([xshift=0.12\paperwidth, yshift=-0.58\paperheight]current page.north west) {%
+        {\color{black}\small\insertauthor\par}%
+        \ifx\insertinstitute\@empty\else
+          \vskip0.2em%
+          {\color{csuGray}\small\insertinstitute\par}%
+        \fi%
+        \ifx\insertdate\@empty\else
+          \vskip0.2em%
+          {\color{csuGray}\small\insertdate\par}%
+        \fi%
+      };
+    % Bottom-right badge
+    \node [anchor=south east, inner sep=0]
+      at ([xshift=-0.04\paperwidth, yshift=0.03\paperheight]current page.south east) {
+        \csubadge[0.7cm]};
+  \end{tikzpicture}
+  \vfill
+}
+
+% ============================================================================
+% TITLE PAGE: custom (empty, for user implementation)
+% ============================================================================
+
+\defbeamertemplate*{title page}{custom}[1][]{%
+  % Implement your own title page here.
+  % Example:
+  %   \defbeamertemplate*{title page}{mycover}[1][]{<your code>}
+  %   \setbeamertemplate{title page}[mycover]
+}
+
+% ============================================================================
+% BOTTOM PAGE: formal
+% ============================================================================
+
+\defbeamertemplate*{bottom page}{formal}[1][]
+{
+  \vbox{}
+  \usebeamercolor{palette primary}
+  \begin{tikzpicture}[remember picture, overlay]
+    % Full blue background
+    \fill [cprimary] (current page.south west) rectangle (current page.north east);
+    % Gold accent line at bottom
+    \fill [ctertiary]
+      ([yshift=0.04\paperheight]current page.south west)
+      rectangle ([yshift=0.06\paperheight]current page.south east);
+    % Badge watermark
+    \node [anchor=center, inner sep=0, opacity=0.08]
+      at (current page.center) {\csubadge[0.5\paperheight]};
+  \end{tikzpicture}
+  \vfill
+  \begingroup
+    \centering
+    {\usebeamercolor[fg]{palette primary}\LARGE\bfseries\bottomthanks\par}
+    \vskip1em
+    % Gold line
+    {%
+      \tikzset{external/export=false}%
+      \begin{tikzpicture}
+        \draw[ctertiary, line width=0.8pt] (0,0) -- (0.3\paperwidth,0);
+      \end{tikzpicture}\par%
+    }
+    \vskip0.8em
+    {\usebeamercolor[fg]{palette primary}\small
+      \insertauthor%
+      \ifx\insertauthor\@empty\else%
+        \ifx\inserttitle\@empty\else~$\cdot$~\fi%
+      \fi%
+      \inserttitle\par}
+    \vskip0.5em
+    {\usebeamercolor[fg]{palette primary}\footnotesize\color{white!70}%
+      \insertinstitute\par}
+  \endgroup
+  \vfill
+  % Wordmark at bottom-left
+  \begin{tikzpicture}[remember picture, overlay]
+    \node [anchor=south west, inner sep=0]
+      at ([xshift=0.04\paperwidth, yshift=0.08\paperheight]current page.south west) {
+        \csuwordmark[0.45cm]};
+  \end{tikzpicture}
+}
+
+% ============================================================================
+% BOTTOM PAGE: academic
+% ============================================================================
+
+\defbeamertemplate*{bottom page}{academic}[1][]
+{
+  \vbox{}
+  \usebeamercolor{palette primary}
+  \begin{tikzpicture}[remember picture, overlay]
+    % Upper blue area (top 60%)
+    \fill [cprimary] (current page.north west)
+      rectangle ([yshift=-0.60\paperheight]current page.north east);
+    % Lower white area
+    \fill [white] ([yshift=-0.60\paperheight]current page.north west)
+      rectangle (current page.south east);
+    % Gold divider
+    \draw [ctertiary, line width=1.2pt]
+      ([yshift=-0.60\paperheight]current page.north west)
+      -- ([yshift=-0.60\paperheight]current page.north east);
+  \end{tikzpicture}
+  \vfill
+  \begingroup
+    \centering
+    {\color{white}\LARGE\bfseries\bottomthanks\par}
+    \vskip3em
+  \endgroup
+  \vfill
+  \begingroup
+    \centering
+    {\color{cprimary}\small\insertauthor\par}
+    \vskip0.3em
+    {\color{csuGray}\small\insertinstitute\par}
+    \vskip0.8em
+    {\color{csuGray}\footnotesize\if\EqualOption{cover}{lang}{zh}经世致用\else Knowledge, Action, Excellence\fi\par}
+  \endgroup
+  \vfill
+}
+
+% ============================================================================
+% BOTTOM PAGE: minimal
+% ============================================================================
+
+\defbeamertemplate*{bottom page}{minimal}[1][]
+{
+  \vbox{}
+  \usebeamercolor{palette primary}
+  \begin{tikzpicture}[remember picture, overlay]
+    % Left vertical bar (8% page width)
+    \fill [cprimary] (current page.north west)
+      rectangle ([xshift=0.08\paperwidth]current page.south west);
+  \end{tikzpicture}
+  \vfill
+  \begingroup
+    \raggedleft
+    \resizebox{!}{1cm}{\vphantom{-}\usebeamertemplate{logo}}
+    \vfill
+    \vskip6em
+    \begin{beamercolorbox}[sep=8pt]{title}
+      \usebeamerfont{title}\noindent\bottomthanks
+      \vskip1em%
+      \usebeamerfont{subtitle}
+      \insertauthor%
+      \ifx\insertauthor\@empty\else%
+        \ifx\inserttitle\@empty\else~$\cdot$~\fi%
+      \fi%
+      \inserttitle
+    \end{beamercolorbox}%
+  \endgroup
+  \vfill
+  \vskip3.5em
+}
+
+% ============================================================================
+% BOTTOM PAGE: custom
+% ============================================================================
+
+\defbeamertemplate*{bottom page}{custom}[1][]{}
+
+% ============================================================================
+% SECTIONING PAGES
+% ============================================================================
+
+% ---- Language-dependent section numbering ----
+\if\EqualOption{cover}{lang}{zh}%
+  \@ifclassloaded{ctexbeamer}{
+    \def\csubeamer@cover@partnumber{\CTEX@thepart}
+    \def\csubeamer@cover@partname{\CTEX@partname}
+    \def\csubeamer@cover@sectionnumber{\CTEX@thesection}
+    \ctexset{section/name={第~,~节}}
+    \def\csubeamer@cover@sectionname{\CTEX@sectionname}
+    \def\csubeamer@cover@subsectionnumber{\CTEX@thesubsection}
+    \ctexset{subsection/name={第~,~小节}}
+    \def\csubeamer@cover@subsectionname{\CTEX@subsectionname}
+  }{
+    \def\csubeamer@cover@partnumber{\insertromanpartnumber}
+    \def\csubeamer@cover@partname{第~\csubeamer@cover@partnumber~部分}
+    \def\csubeamer@cover@sectionnumber{\insertsectionnumber}
+    \def\csubeamer@cover@sectionname{第~\csubeamer@cover@sectionnumber~节}
+    \def\csubeamer@cover@subsectionnumber{\insertsubsectionnumber}
+    \def\csubeamer@cover@subsectionname{第~\csubeamer@cover@subsectionnumber~小节}
+  }
+\else%
+  \def\csubeamer@cover@partnumber{\insertromanpartnumber}
+  \def\csubeamer@cover@partname{\partname~\csubeamer@cover@partnumber}
+  \def\csubeamer@cover@sectionnumber{\insertsectionnumber}
+  \def\csubeamer@cover@sectionname{\sectionname~\csubeamer@cover@sectionnumber}
+  \def\csubeamer@cover@subsectionnumber{\insertsubsectionnumber}
+  \def\csubeamer@cover@subsectionname{\subsectionname~\csubeamer@cover@subsectionnumber}
+\fi
+
+% ---- Factory macro for sectioning pages ----
+\def\definesecpage#1#2{%
+  % #1: sectype (part, section, subsection)
+  % #2: cover variant (formal, academic, minimal)
+  \defbeamertemplate*{#1 page}{#2}[1][]{%
+    {%
+      \setbeamertemplate{sectioning page}[#2]{#1}%
+      \usebeamertemplate{sectioning page}%
+    }%
+  }%
+}
+
+% ============================================================================
+% Sectioning: formal
+% ============================================================================
+% Full-color background, section name centered, gold accent line.
+
+\defbeamertemplate*{sectioning block}{formal}[1]
+{
+  \usebeamercolor[fg]{#1 title}
+  \usebeamerfont{#1 name}
+  \csname csubeamer@cover@#1name\endcsname
+  \par\vskip6pt
+  {\usebeamerfont{#1 title}\csname insert#1\endcsname\par}
+}
+
+\defbeamertemplate*{sectioning page}{formal}[1]
+{
+  \vbox{}
+  \def\csubeamer@cover@sectype{#1}
+  \usebeamercolor{#1 title}
+  \begin{tikzpicture}[remember picture, overlay]
+    \fill [cprimary] (current page.south west) rectangle (current page.north east);
+    % Gold accent line
+    \draw [ctertiary, line width=0.8pt]
+      ([xshift=0.08\paperwidth]current page.west) -- ([xshift=0.55\paperwidth]current page.west);
+    % Badge watermark
+    \node [anchor=east, inner sep=0, opacity=0.06]
+      at ([xshift=-0.04\paperwidth, yshift=0.05\paperheight]current page.east) {
+        \csubadge[0.4\paperheight]};
+  \end{tikzpicture}
+  \vfil
+  \begingroup
+    \if\EqualOption{cover}{sectype}{subsection}
+      \setbeamertemplate{sectioning block}[formal]{section}
+      \usebeamertemplate{sectioning block}
+      \vskip10pt
+    \fi
+    \setbeamertemplate{sectioning block}[formal]{#1}
+    \usebeamertemplate{sectioning block}
+  \endgroup
+  \if\EqualOption{cover}{sectype}{section}
+    \vskip8.5ex
+  \fi
+  \vfill
+}
+
+\definesecpage{part}{formal}
+\definesecpage{section}{formal}
+\definesecpage{subsection}{formal}
+
+% ============================================================================
+% Sectioning: academic
+% ============================================================================
+% Centered, stamp-number label, clean layout.
+
+\defbeamertemplate*{sectioning block}{academic}[1]
+{
+  \usebeamercolor{#1 title}
+  \stamptext[cprimary]{\large\csname csubeamer@cover@#1number\endcsname}\\
+  \vskip8pt
+  {
+    \usebeamerfont{#1 title}
+    \csname insert#1\endcsname
+    \par
+  }
+}
+
+\defbeamertemplate*{sectioning page}{academic}[1]
+{
+  \vfill
+  \begingroup
+    \centering
+    \def\csubeamer@cover@sectype{#1}
+    \if\EqualOption{cover}{sectype}{subsection}
+      \setbeamertemplate{sectioning block}[academic]{section}
+      \usebeamertemplate{sectioning block}
+      \vskip16pt
+    \fi
+    \setbeamertemplate{sectioning block}[academic]{#1}
+    \usebeamertemplate{sectioning block}
+  \endgroup
+  \vfill
+}
+
+\definesecpage{part}{academic}
+\definesecpage{section}{academic}
+\definesecpage{subsection}{academic}
+
+% ============================================================================
+% Sectioning: minimal
+% ============================================================================
+% Right-aligned beamercolorbox, minimal decoration.
+
+\defbeamertemplate*{sectioning block}{minimal}[1]
+{
+  \begin{beamercolorbox}[sep=12pt,right]{#1 title}
+    \usebeamerfont{#1 name}
+    \csname csubeamer@cover@#1name\endcsname
+    \par\vskip4pt
+    \usebeamerfont{#1 title}\csname insert#1\endcsname\par
+  \end{beamercolorbox}
+}
+
+\defbeamertemplate*{sectioning page}{minimal}[1]
+{
+  \vfill
+  \vskip 8pt
+  \begingroup
+  \def\csubeamer@cover@sectype{#1}
+  \if\EqualOption{cover}{sectype}{part}
+    \begin{beamercolorbox}[sep=16pt,right]{part title}
+      \hfill\usebeamerfont{part name}
+      \csubeamer@cover@partname
+      \par\vskip4pt
+      \usebeamerfont{part title}\insertpart\par
+    \end{beamercolorbox}
+  \else
+    \if\EqualOption{cover}{sectype}{subsection}
+      \setbeamertemplate{sectioning block}[minimal]{section}
+      \usebeamertemplate{sectioning block}
+    \fi
+    \setbeamertemplate{sectioning block}[minimal]{#1}
+    \usebeamertemplate{sectioning block}
+  \fi
+  \endgroup
+  \vfill
+}
+
+\definesecpage{part}{minimal}
+\definesecpage{section}{minimal}
+\definesecpage{subsection}{minimal}
+
+% ============================================================================
+% Sectioning: custom (empty)
+% ============================================================================
+
+\defbeamertemplate*{part page}{custom}[1][]{}
+\defbeamertemplate*{section page}{custom}[1][]{}
+\defbeamertemplate*{subsection page}{custom}[1][]{}
+
+\endinput
+%%
+%% End of file `csucover.sty'.

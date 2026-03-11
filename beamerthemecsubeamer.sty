@@ -1,358 +1,100 @@
 %%
-%% Central South University Beamer theme built on Gotham.
+%% This is file `beamerthemecsubeamer.sty',
+%% Parent theme for CSUBeamer.
+%%
+%% Copyright (C) 2026 Central South University
+%% Licensed under the Apache License, Version 2.0.
 %%
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{beamerthemecsubeamer}[2026/03/11 v4.0.0 Central South University theme built on Gotham]
+\ProvidesPackage{beamerthemecsubeamer}[2026/03/11 v1.0.0 csubeamer parent theme]
 
-\makeatletter
-\newif\ifcsubeamer@dark
-\newif\ifcsubeamer@red
+% ============================================================================
+% Option 1: Cover variant
+% ============================================================================
+\DeclareOptionBeamer{formal}{
+  \def\csubeamer@cover{formal}\def\csubeamer@logopos{topright}}
+\DeclareOptionBeamer{academic}{
+  \def\csubeamer@cover{academic}\def\csubeamer@logopos{topright}}
+\DeclareOptionBeamer{minimal}{
+  \def\csubeamer@cover{minimal}\def\csubeamer@logopos{topright}}
+\DeclareOptionBeamer{custom}{
+  \def\csubeamer@cover{custom}\def\csubeamer@logopos{bottomright}}
+% SJTUBeamer compatibility aliases
+\DeclareOptionBeamer{maxplus}{
+  \def\csubeamer@cover{formal}\def\csubeamer@logopos{topright}}
+\DeclareOptionBeamer{max}{
+  \def\csubeamer@cover{academic}\def\csubeamer@logopos{bottomright}}
+\DeclareOptionBeamer{min}{
+  \def\csubeamer@cover{minimal}\def\csubeamer@logopos{topright}}
+\DeclareOptionBeamer{my}{
+  \def\csubeamer@cover{custom}\def\csubeamer@logopos{bottomright}}
+\ExecuteOptionsBeamer{formal}
 
-\def\csubeamer@variant{signature}
-\def\csubeamer@lang{auto}
+% ============================================================================
+% Option 2: Color scheme
+% ============================================================================
+\DeclareOptionBeamer{blue}{\def\csubeamer@color{blue}}
+\DeclareOptionBeamer{red}{\def\csubeamer@color{red}}
+\ExecuteOptionsBeamer{blue}
 
-\DeclareOptionBeamer{light}{\csubeamer@darkfalse}
-\DeclareOptionBeamer{dark}{\csubeamer@darktrue}
-\DeclareOptionBeamer{blue}{\csubeamer@redfalse}
-\DeclareOptionBeamer{red}{\csubeamer@redtrue}
-\DeclareOptionBeamer{maxplus}{\def\csubeamer@variant{signature}}
-\DeclareOptionBeamer{max}{\def\csubeamer@variant{split}}
-\DeclareOptionBeamer{min}{\def\csubeamer@variant{minimal}}
-\DeclareOptionBeamer{my}{\def\csubeamer@variant{signature}}
+% ============================================================================
+% Option 3: Luminance mode
+% ============================================================================
+\DeclareOptionBeamer{light}{\def\csubeamer@lum{light}}
+\DeclareOptionBeamer{dark}{\def\csubeamer@lum{dark}}
+\ExecuteOptionsBeamer{light}
+
+% ============================================================================
+% Option 4: Language
+% ============================================================================
 \DeclareOptionBeamer{zh}{\def\csubeamer@lang{zh}}
 \DeclareOptionBeamer{en}{\def\csubeamer@lang{en}}
-\DeclareOptionBeamer*{\PassOptionsToPackage{\CurrentOption}{beamerthemegotham}}
+\@ifclassloaded{ctexbeamer}{\ExecuteOptionsBeamer{zh}}{
+  \ExecuteOptionsBeamer{en}}
+
+% ============================================================================
+% Option 5: Navigation style
+% ============================================================================
+\DeclareOptionBeamer{miniframes}{\def\csubeamer@nav{miniframes}}
+\DeclareOptionBeamer{infolines}{\def\csubeamer@nav{infolines}}
+\DeclareOptionBeamer{sidebar}{\def\csubeamer@nav{sidebar}}
+\DeclareOptionBeamer{default}{\def\csubeamer@nav{default}}
+\DeclareOptionBeamer{smoothbars}{\def\csubeamer@nav{smoothbars}}
+\DeclareOptionBeamer{split}{\def\csubeamer@nav{split}}
+\DeclareOptionBeamer{shadow}{\def\csubeamer@nav{shadow}}
+\DeclareOptionBeamer{tree}{\def\csubeamer@nav{tree}}
+\DeclareOptionBeamer{smoothtree}{\def\csubeamer@nav{smoothtree}}
+\ExecuteOptionsBeamer{miniframes}
+
+% ============================================================================
+% Option 6: Logo position
+% ============================================================================
+\DeclareOptionBeamer{topright}{\def\csubeamer@logopos{topright}}
+\DeclareOptionBeamer{bottomright}{\def\csubeamer@logopos{bottomright}}
+
 \ProcessOptionsBeamer
 
-\RequirePackage{etoolbox}
-\RequirePackage{graphicx}
-\RequirePackage{tikz}
-\RequirePackage{xcolor}
-\ExplSyntaxOn
-\cs_if_exist:NF \tl_if_eq:VnTF
-  { \cs_generate_variant:Nn \tl_if_eq:nnTF { Vn } }
-\ExplSyntaxOff
-\RequirePackage{beamerthemegotham}
-\usetikzlibrary{calc}
+% ============================================================================
+% Pass options to sub-themes
+% ============================================================================
+\PassOptionsToPackage{\csubeamer@cover}{beamerinnerthemecsubeamer}
+\PassOptionsToPackage{\csubeamer@color}{beamercolorthemecsubeamer}
+\PassOptionsToPackage{\csubeamer@color}{beamerinnerthemecsubeamer}
+\PassOptionsToPackage{\csubeamer@lum}{beamercolorthemecsubeamer}
+\PassOptionsToPackage{\csubeamer@lang}{beamerinnerthemecsubeamer}
+\PassOptionsToPackage{\csubeamer@nav}{beamerouterthemecsubeamer}
+\PassOptionsToPackage{\csubeamer@logopos}{beamerouterthemecsubeamer}
 
-\def\csubeamer@variant@signature{signature}
-\def\csubeamer@variant@split{split}
-\def\csubeamer@variant@minimal{minimal}
-\def\csubeamer@lang@auto{auto}
-\def\csubeamer@lang@zh{zh}
+% ============================================================================
+% Load sub-themes in order
+% ============================================================================
+\mode<presentation>
 
-\ifx\csubeamer@lang\csubeamer@lang@auto
-  \@ifclassloaded{ctexbeamer}{\def\csubeamer@lang{zh}}{\def\csubeamer@lang{en}}
-\fi
+\usecolortheme{csubeamer}
+\usefonttheme{csubeamer}
+\useinnertheme{csubeamer}
+\useoutertheme{csubeamer}
 
-\ifx\csubeamer@lang\csubeamer@lang@zh
-  \def\csubeamer@thanks{谢谢聆听}
-\else
-  \def\csubeamer@thanks{Thank you}
-\fi
-
-\newcommand{\csubeamer@badgefile}{assets/csu/csu-badge.png}
-\newcommand{\csubeamer@wordmarkfile}{assets/csu/csu-wordmark.png}
-\newcommand{\csubeamer@sealstackfile}{assets/csu/csu-seal-stack.png}
-\newcommand{\csubeamer@verticalfile}{assets/csu/csu-vertical.png}
-
-\definecolor{csubaseblue}{RGB}{0,64,152}
-\definecolor{csubasered}{RGB}{167,32,56}
-\definecolor{csuaccentgreen}{RGB}{51,141,39}
-\definecolor{csuaccentgold}{RGB}{240,131,0}
-\definecolor{csuink}{RGB}{25,37,54}
-
-\ifcsubeamer@red
-  \colorlet{CSUPrimary}{csubasered}
-  \colorlet{CSUAccent}{csuaccentgold}
-\else
-  \colorlet{CSUPrimary}{csubaseblue}
-  \colorlet{CSUAccent}{csuaccentgreen}
-\fi
-\colorlet{CSUSecondary}{CSUPrimary!70!black}
-\colorlet{CSUPaper}{white}
-\colorlet{CSUMist}{CSUPrimary!7!white}
-\colorlet{CSULine}{CSUPrimary!18!white}
-\colorlet{CSUInk}{csuink}
-
-\gothamreset{}
-\colorlet{colorPale}{CSUPaper}
-\colorlet{colorDark}{CSUInk}
-\colorlet{colorA}{CSUPrimary}
-\colorlet{colorAreversed}{CSUPaper}
-\colorlet{colorB}{CSULine}
-\colorlet{colorC}{CSUAccent}
-\colorlet{colorD}{CSUAccent}
-\colorlet{colorE}{CSUSecondary}
-
-\renewcommand{\gothamHookPostColorBGSet}{%
-  \setbeamercolor{structure}{fg=CSUPrimary}%
-  \setbeamercolor{title}{fg=CSUPrimary}%
-  \setbeamercolor{subtitle}{fg=CSUSecondary}%
-  \setbeamercolor{author}{fg=normal text.fg}%
-  \setbeamercolor{institute}{fg=CSUSecondary}%
-  \setbeamercolor{date}{fg=CSUSecondary!85!black}%
-  \setbeamercolor{frametitle}{fg=white,bg=CSUPrimary}%
-  \setbeamercolor{framesubtitle}{fg=white!82}%
-  \setbeamercolor{footline}{fg=normal text.fg,bg=}%
-  \setbeamercolor{footlineRule}{fg=CSUAccent,bg=}%
-  \setbeamercolor{page number in head/foot}{fg=CSUPrimary,bg=}%
-  \setbeamercolor{progress bar}{fg=CSUAccent,bg=CSUPrimary!20}%
-  \setbeamercolor{progress bar in head/foot}{parent=progress bar}%
-  \setbeamercolor{progress bar in section page}{parent=progress bar}%
-  \setbeamercolor{progress bar in splitvert}{parent=progress bar}%
-  \setbeamercolor{part title}{fg=white}%
-  \setbeamercolor{section title}{fg=white}%
-  \setbeamercolor{subsection title}{fg=white}%
-  \setbeamercolor{alerted text}{fg=CSUAccent!85!black}%
-  \setbeamercolor{example text}{fg=CSUSecondary}%
-  \setbeamercolor{block title}{fg=white,bg=CSUPrimary}%
-  \setbeamercolor{block title alerted}{fg=white,bg=CSUAccent!85!black}%
-  \setbeamercolor{block title example}{fg=white,bg=CSUSecondary}%
-  \ifcsubeamer@dark
-    \setbeamercolor{block body}{fg=normal text.fg,bg=CSUPrimary!15!black}%
-    \setbeamercolor{block body alerted}{fg=normal text.fg,bg=CSUAccent!18!black}%
-    \setbeamercolor{block body example}{fg=normal text.fg,bg=CSUSecondary!22!black}%
-  \else
-    \setbeamercolor{block body}{fg=CSUInk,bg=CSUMist}%
-    \setbeamercolor{block body alerted}{fg=CSUInk,bg=CSUAccent!10}%
-    \setbeamercolor{block body example}{fg=CSUInk,bg=CSUSecondary!10}%
-  \fi
-}
-
-\ifcsubeamer@dark
-  \gothamset{background=dark}
-\else
-  \gothamset{background=light}
-\fi
-
-\gothamset{
-  block=fill,
-  numbering=totalframenumber,
-  progressbar position=frametitle,
-  progressbar style=rectangle,
-  partframe default=off,
-  sectionframe default=on,
-  subsectionframe default=off,
-  subsubsectionframe default=off,
-  parttocframe default=off,
-  sectiontocframe default=off,
-  subsectiontocframe default=off,
-  rotateFooter default=off,
-  edging default=off
-}
-
-\setbeamerfont{title}{size*={26}{30},series=\bfseries}
-\setbeamerfont{subtitle}{size*={14}{18}}
-\setbeamerfont{author}{size*={11}{14}}
-\setbeamerfont{institute}{size*={10}{13}}
-\setbeamerfont{date}{size*={10}{13}}
-\setbeamerfont{section title}{size*={28}{32},series=\bfseries}
-\setbeamerfont{subsection title}{size*={20}{24},series=\bfseries}
-\setbeamerfont{frametitle}{size*={15}{19},series=\bfseries}
-\setbeamerfont{framesubtitle}{size*={10}{13}}
-
-\setbeamertemplate{itemize item}{\color{CSUPrimary}\raisebox{0.15ex}{\tiny$\blacksquare$}}
-\setbeamertemplate{itemize subitem}{\color{CSUAccent}\raisebox{0.1ex}{\tiny$\blacktriangleright$}}
-\setbeamertemplate{itemize subsubitem}{\color{CSUAccent}\tiny$\bullet$}
-\setbeamertemplate{blocks}[rounded]
-
-\setlength{\gothamFrametitleToppading}{1.8ex}
-\setlength{\gothamFrametitleBottompading}{1.6ex}
-\setlength{\gothamFrametitleLeftpading}{2.0ex}
-\setlength{\gothamFrametitleRightpading}{2.0ex}
-\setlength{\gothamFootlineRuleHeight}{0.5pt}
-\setlength{\gothamFootlineRuleLength}{28mm}
-\setlength{\gothamFootlineRuleLeftPadding}{2.2ex}
-\setlength{\gothamRightFooterPadding}{1.2ex}
-\setlength{\gothamFootlineVOffset}{-0.3ex}
-\renewcommand{\gothamFrameSubtitleSep}{\enspace\textcolor{CSUAccent}{\textbar}\enspace}
-
-\renewcommand{\gothamInstituteLogoSquare}[1][4ex]{%
-  \includegraphics[height=#1]{\csubeamer@badgefile}%
-}
-\renewcommand{\gothamInstituteLogoCircle}[1][4ex]{%
-  \includegraphics[height=#1]{\csubeamer@badgefile}%
-}
-\renewcommand{\gothamRightFiligrane}{%
-  \raisebox{0pt}[0pt][0pt]{\includegraphics[height=0.28\paperheight]{\csubeamer@verticalfile}}%
-}
-\renewcommand{\gothamLeftFiligrane}{}
-
-\defbeamertemplate{title page}{csubeamer}{
-  \begin{tikzpicture}[remember picture,overlay]
-    \fill[CSUPrimary] (current page.north west) rectangle ([yshift=-0.42\paperheight] current page.north east);
-    \node[
-      anchor=north east,
-      inner sep=0pt,
-      opacity=0.10
-    ] at ([xshift=-0.8cm,yshift=-0.55cm] current page.north east) {
-      \includegraphics[height=0.31\paperheight]{\csubeamer@badgefile}
-    };
-    \node[
-      anchor=north west,
-      fill=white,
-      rounded corners=2pt,
-      inner xsep=10pt,
-      inner ysep=7pt
-    ] at ([xshift=0.9cm,yshift=-0.75cm] current page.north west) {
-      \includegraphics[height=0.078\paperheight]{\csubeamer@wordmarkfile}
-    };
-    \draw[CSUAccent,line width=1.2pt]
-      ([xshift=0.9cm,yshift=-0.44\paperheight] current page.north west) -- ++(0.18\paperwidth,0);
-    \node[
-      anchor=north west,
-      text width=0.66\paperwidth,
-      align=left
-    ] (csubeamertitle) at ([xshift=0.9cm,yshift=-1.65cm] current page.north west) {%
-      {\color{white}\usebeamerfont{title}\inserttitle\par}%
-      \ifx\insertsubtitle\@empty\else
-        \vspace{0.55em}%
-        {\color{white!88}\usebeamerfont{subtitle}\insertsubtitle\par}%
-      \fi
-    };
-    \node[
-      anchor=north west,
-      text width=0.62\paperwidth,
-      align=left
-    ] at ([xshift=0.9cm,yshift=-4.25cm] current page.north west) {%
-      {\color{CSUInk}\usebeamerfont{author}\insertauthor\par}%
-      \ifx\insertinstitute\@empty\else
-        \vspace{0.45em}%
-        {\color{CSUSecondary}\usebeamerfont{institute}\insertinstitute\par}%
-      \fi
-      \ifx\insertdate\@empty\else
-        \vspace{0.45em}%
-        {\color{CSUSecondary!85!black}\usebeamerfont{date}\insertdate\par}%
-      \fi
-    };
-    \node[
-      anchor=south east,
-      inner sep=0pt
-    ] at ([xshift=-0.8cm,yshift=0.8cm] current page.south east) {%
-      \ifx\inserttitlegraphic\@empty
-        \includegraphics[width=0.22\paperwidth]{\csubeamer@sealstackfile}%
-      \else
-        \inserttitlegraphic
-      \fi
-    };
-  \end{tikzpicture}
-  \null
-}
-
-\defbeamertemplate{subsection page}{csubeamer}{
-  \begin{tikzpicture}[remember picture,overlay]
-    \fill[CSUPrimary] (current page.north west) rectangle ([yshift=-0.30\paperheight] current page.north east);
-    \fill[CSUAccent] ([yshift=-0.30\paperheight] current page.north west) rectangle ([yshift=-0.315\paperheight] current page.north east);
-    \node[
-      anchor=north west,
-      fill=white,
-      rounded corners=2pt,
-      inner xsep=8pt,
-      inner ysep=5pt
-    ] at ([xshift=0.9cm,yshift=-0.65cm] current page.north west) {
-      \includegraphics[height=0.055\paperheight]{\csubeamer@wordmarkfile}
-    };
-  \end{tikzpicture}
-
-  \vspace*{0.14\paperheight}
-  \begin{minipage}[t][0.20\paperheight]{0.82\textwidth}
-    {\color{white!72}\normalsize\bfseries\insertsectionnumber.\ \insertsectionhead\par}
-    \vspace{0.85em}
-    {\color{white}\usebeamerfont{subsection title}\insertsubsectionhead\par}
-  \end{minipage}
-  \vfill
-}
-
-\defbeamertemplate{section page}{csubeamer}{
-  \begin{tikzpicture}[remember picture,overlay]
-    \fill[CSUPrimary] (current page.north west) rectangle ([yshift=-0.34\paperheight] current page.north east);
-    \fill[CSUAccent] ([yshift=-0.34\paperheight] current page.north west) rectangle ([yshift=-0.355\paperheight] current page.north east);
-    \node[
-      anchor=north east,
-      inner sep=0pt,
-      opacity=0.10
-    ] at ([xshift=-0.8cm,yshift=-0.6cm] current page.north east) {
-      \includegraphics[height=0.24\paperheight]{\csubeamer@badgefile}
-    };
-    \node[
-      anchor=north west,
-      fill=white,
-      rounded corners=2pt,
-      inner xsep=8pt,
-      inner ysep=5pt
-    ] at ([xshift=0.9cm,yshift=-0.65cm] current page.north west) {
-      \includegraphics[height=0.055\paperheight]{\csubeamer@wordmarkfile}
-    };
-  \end{tikzpicture}
-
-  \vspace*{0.15\paperheight}
-  \begin{minipage}[t][0.24\paperheight]{0.82\textwidth}
-    {\color{white!72}\normalsize\bfseries SECTION \insertsectionnumber\par}
-    \vspace{0.85em}
-    {\color{white}\usebeamerfont{section title}\insertsectionhead\par}
-  \end{minipage}
-
-  \vspace{1.0cm}
-  \begin{minipage}{0.72\textwidth}
-    {\color{CSUSecondary}\normalsize\insertshorttitle\par}
-  \end{minipage}
-  \vfill
-}
-
-\defbeamertemplate{section frame}{csubeamer}{
-  \setbeamertemplate{background canvas}[section/gotham]
-  \setbeamertemplate{progress bar in section page}[empty]
-  \setbeamertemplate{section page}[csubeamer]
-}
-
-\defbeamertemplate{subsection frame}{csubeamer}{
-  \setbeamertemplate{background canvas}[subsection/gotham]
-  \setbeamertemplate{progress bar in section page}[empty]
-  \setbeamertemplate{subsection page}[csubeamer]
-}
-
-\ifx\csubeamer@variant\csubeamer@variant@split
-  \setbeamertemplate{title page}[gotham splitvert]
-  \gothamset{sectionframe template=gotham splitvert progressbar}
-\else\ifx\csubeamer@variant\csubeamer@variant@minimal
-  \setbeamertemplate{title page}[gotham normal]
-  \gothamset{sectionframe template=gotham progressbar}
-\else
-  \setbeamertemplate{title page}[csubeamer]
-  \gothamset{sectionframe template=csubeamer}
-  \gothamset{subsectionframe template=csubeamer}
-\fi\fi
-
-\newcommand{\makebottom}{%
-  \begin{frame}[plain,noframenumbering]
-    \begin{tikzpicture}[remember picture,overlay]
-      \fill[CSUPrimary] (current page.south west) rectangle (current page.north east);
-      \fill[CSUAccent] (current page.south west) rectangle ([yshift=0.02\paperheight] current page.south east);
-      \node[
-        anchor=center,
-        inner sep=0pt,
-        opacity=0.10
-      ] at (current page.center) {
-        \includegraphics[height=0.56\paperheight]{\csubeamer@badgefile}
-      };
-      \node[
-        anchor=north west,
-        fill=white,
-        rounded corners=2pt,
-        inner xsep=10pt,
-        inner ysep=7pt
-      ] at ([xshift=0.9cm,yshift=-0.8cm] current page.north west) {
-        \includegraphics[height=0.078\paperheight]{\csubeamer@wordmarkfile}
-      };
-    \end{tikzpicture}
-
-    \vspace*{0.32\paperheight}
-    {\centering\color{white}\usebeamerfont{title}\csubeamer@thanks\par}
-    \vspace{1.0em}
-    {\centering\color{white!88}\usebeamerfont{subtitle}\insertshorttitle\par}
-    \vspace{1.8em}
-    {\centering\color{white!72}\usebeamerfont{author}\insertshortauthor\par}
-  \end{frame}%
-}
-\makeatother
+\endinput
+%%
+%% End of file `beamerthemecsubeamer.sty'.

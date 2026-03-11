@@ -1,17 +1,24 @@
 %%
-%% Legacy compatibility shim for pre-Gotham font theme entry points.
+%% This is file `beamerfontthemecsubeamer.sty',
+%% Font theme for CSUBeamer.
+%%
+%% Copyright (C) 2026 Central South University
+%% Licensed under the Apache License, Version 2.0.
 %%
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{beamerfontthemecsubeamer}[2026/03/11 v4.0.0 Legacy compatibility wrapper for the Gotham-based CSU theme]
+\ProvidesPackage{beamerfontthemecsubeamer}[2026/03/11 v1.0.0 csubeamer font theme]
 
-\DeclareOptionBeamer*{\PassOptionsToPackage{\CurrentOption}{beamerthemecsubeamer}}
-\ProcessOptionsBeamer
+\RequirePackage{silence}
+\WarningFilter{latexfont}{Font shape}
 
-\PackageWarningNoLine{beamerfontthemecsubeamer}{
-  The legacy font theme entry point is deprecated.\MessageBreak
-  Load \string\usetheme{csubeamer} instead; forwarding to the\MessageBreak
-  Gotham-based CSU theme now
-}
+\usefonttheme{professionalfonts}
+\usefonttheme{structurebold}
 
-\RequirePackage{beamerthemecsubeamer}
+\setbeamerfont{part name}{size=\normalsize}
+\setbeamerfont{section name}{size=\normalsize}
+\setbeamerfont{subsection name}{size=\normalsize}
+\setbeamerfont{footnote}{size=\footnotesize}
+
 \endinput
+%%
+%% End of file `beamerfontthemecsubeamer.sty'.

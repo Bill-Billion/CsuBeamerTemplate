@@ -1,17 +1,176 @@
 %%
-%% Legacy compatibility shim for pre-Gotham outer theme entry points.
+%% This is file `beamerouterthemecsubeamer.sty',
+%% Outer theme for CSUBeamer.
+%% Handles: navigation bars, frametitle, footline, logo placement.
+%%
+%% Copyright (C) 2026 Central South University
+%% Licensed under the Apache License, Version 2.0.
 %%
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{beamerouterthemecsubeamer}[2026/03/11 v4.0.0 Legacy compatibility wrapper for the Gotham-based CSU theme]
+\ProvidesPackage{beamerouterthemecsubeamer}[2026/03/11 v1.0.0 csubeamer outer theme]
 
-\DeclareOptionBeamer*{\PassOptionsToPackage{\CurrentOption}{beamerthemecsubeamer}}
+\RequirePackage{csuvi}
+
+% ============================================================================
+% Options
+% ============================================================================
+
+\DefineOption{outer}{nav}{miniframes}
+\DefineOption{outer}{nav}{infolines}
+\DefineOption{outer}{nav}{sidebar}
+\DefineOption{outer}{nav}{default}
+\DefineOption{outer}{nav}{smoothbars}
+\DefineOption{outer}{nav}{split}
+\DefineOption{outer}{nav}{shadow}
+\DefineOption{outer}{nav}{tree}
+\DefineOption{outer}{nav}{smoothtree}
+\ExecuteOptionsBeamer{miniframes}
+
+\DefineOption{outer}{logopos}{topright}
+\DefineOption{outer}{logopos}{bottomright}
+\ExecuteOptionsBeamer{topright}
+
 \ProcessOptionsBeamer
 
-\PackageWarningNoLine{beamerouterthemecsubeamer}{
-  The legacy outer theme entry point is deprecated.\MessageBreak
-  Load \string\usetheme{csubeamer} instead; forwarding to the\MessageBreak
-  Gotham-based CSU theme now
+% ============================================================================
+% Compress navigation
+% ============================================================================
+
+\beamer@compresstrue
+
+% ============================================================================
+% Frametitle with logo (topright mode)
+% ============================================================================
+
+\if\EqualOption{outer}{logopos}{topright}
+  \AtBeginDocument{
+    \defbeamertemplate*{frametitle}{csubeamer}[1][]
+    {%
+      \ifbeamercolorempty[bg]{frametitle}{}{\nointerlineskip}%
+      \@tempdima=\textwidth%
+      \advance\@tempdima by\beamer@leftmargin%
+      \advance\@tempdima by\beamer@rightmargin%
+      \begin{beamercolorbox}[sep=0.15cm,leftskip=0.15cm,#1,wd=\the\@tempdima]{frametitle}
+        \begingroup
+        \usebeamerfont{frametitle}
+        \vbox{}
+        \ifx\insertframesubtitle\@empty\vskip-0.5ex%
+        \else\vskip-0.7ex\fi%
+        \if@tempswa\else\csname beamer@fte#1\endcsname\fi%
+        \strut\insertframetitle\strut\par%
+        {%
+          \ifx\insertframesubtitle\@empty%
+          \else%
+          {
+            \usebeamerfont{framesubtitle}
+            \usebeamercolor[fg]{framesubtitle}
+            \strut\insertframesubtitle\strut\par
+          }%
+          \fi
+        }%
+        \vskip-1.07ex%
+        \endgroup%
+        \raggedleft%
+        \begingroup
+        \ifx\insertframesubtitle\@empty\vskip-2.2ex%
+        \else\vskip-3.05ex\fi%
+        \resizebox{!}{3ex}{\vphantom{-}\usebeamertemplate{logo}}\hspace*{10pt}%
+        \endgroup%
+        \ifx\insertframesubtitle\@empty%
+        \else\vskip0.75ex\fi%
+        \if@tempswa\else\vskip-.3cm\fi%
+      \end{beamercolorbox}%
+    }
+  }
+  \if\EqualOption{outer}{nav}{default}
+    \AtBeginDocument{
+      \setbeamertemplate{frametitle}[csubeamer][leftskip=0cm,sep=0.3cm]
+    }
+  \fi
+\fi
+
+% ============================================================================
+% Navigation outer theme
+% ============================================================================
+
+\if\EqualOption{outer}{nav}{miniframes}
+  \useoutertheme[footline=institutetitle]{miniframes}
+\else\if\EqualOption{outer}{nav}{sidebar}
+    \useoutertheme{sidebar}
+    \logo{\csubadge[1cm]}
+    \def\csubeamer@outer@logopos{topright}
+    \AtBeginDocument{
+      \setbeamertemplate{frametitle}[sidebar theme]
+    }
+  \else
+    \useoutertheme{\csubeamer@outer@nav}
+    \setbeamercolor{title in head/foot}{use=structure,bg=white,fg=structure.fg}
+  \fi\fi
+
+% ============================================================================
+% Navigation-specific color overrides
+% ============================================================================
+
+\if\EqualOption{outer}{nav}{default}
+  \setbeamercolor{frametitle}{use=palette primary,
+    bg=palette primary.bg,fg=palette primary.fg}
+\else\if\EqualOption{outer}{nav}{infolines}
+  \setbeamercolor{author in head/foot}{use=structure,fg=white,bg=structure}
+  \setbeamercolor{title in head/foot}{use=structure,fg=structure,bg=structure!10}
+  \setbeamercolor{date in head/foot}{use=structure,fg=structure,bg=structure!20}
+  \setbeamercolor{section in head/foot}{parent=author in head/foot}
+  \setbeamercolor{subsection in head/foot}{parent=date in head/foot}
+  \setbeamersize{text margin left=1cm,text margin right=1cm}
+\else
+  \setbeamercolor{frametitle}{use=titlelike,bg=white,fg=titlelike.fg}
+  \setbeamercolor{frametitle right}{parent=subsection in head/foot}
+\fi\fi
+
+% ============================================================================
+% Sidebar cleanup
+% ============================================================================
+
+\setbeamertemplate{sidebar right}{}
+
+% ============================================================================
+% Frame number in navigation symbols
+% ============================================================================
+
+\addtobeamertemplate{navigation symbols}{}{
+  \hbox{
+    \raisebox{1.2pt}[0pt][0pt]{
+      \usebeamerfont{footline}
+      \usebeamercolor{footline}
+      \color{footline.fg!50}
+      \insertframenumber/\inserttotalframenumber
+      \hspace*{0.2em}
+    }
+  }
 }
 
-\RequirePackage{beamerthemecsubeamer}
+% ============================================================================
+% Footline with optional logo
+% ============================================================================
+
+\if\EqualOption{outer}{logopos}{bottomright}
+  \addtobeamertemplate{footline}{
+    \hfill%
+    \usebeamertemplate***{navigation symbols}%
+    \llap{\raisebox{1pc}[0pt][0pt]{\insertlogo}}
+    \hspace*{0.1cm}\par
+    \vskip 4pt
+  }{}
+\else
+  \addtobeamertemplate{footline}{
+    \hfill%
+    \usebeamertemplate***{navigation symbols}%
+    \hspace*{0.1cm}\par
+    \vskip 4pt
+  }{}
+\fi
+
+\setbeamertemplate{page number in head/foot}{}
+
 \endinput
+%%
+%% End of file `beamerouterthemecsubeamer.sty'.
