@@ -24,3 +24,7 @@ Thumbs.db
 *.swp
 *.swo
 *~
+
+# Personal presentation drafts
+xy_*.tex
+xy_*.pdf
