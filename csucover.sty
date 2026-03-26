@@ -70,8 +70,8 @@
       at (current page.center) {\csubadge[0.55\paperheight]};
     % Gold accent line (upper)
     \draw [ctertiary, line width=1pt]
-      ([yshift=0.12\paperheight]current page.west) ++(0.08\paperwidth,0)
-      -- ++(0.78\paperwidth,0);
+      ([xshift=0.11\paperwidth, yshift=0.12\paperheight]current page.west)
+      -- ([xshift=-0.11\paperwidth, yshift=0.12\paperheight]current page.east);
     % Title block
     \node [anchor=north, text width=0.8\paperwidth, align=center]
       at ([yshift=0.10\paperheight]current page.center) {%
@@ -83,8 +83,8 @@
       };
     % Gold accent line (lower)
     \draw [ctertiary, line width=1pt]
-      ([yshift=-0.16\paperheight]current page.west) ++(0.15\paperwidth,0)
-      -- ++(0.60\paperwidth,0);
+      ([xshift=0.20\paperwidth, yshift=-0.16\paperheight]current page.west)
+      -- ([xshift=-0.20\paperwidth, yshift=-0.16\paperheight]current page.east);
     % Author / institute / date block
     \node [anchor=north, text width=0.7\paperwidth, align=center]
       at ([yshift=-0.18\paperheight]current page.center) {%
