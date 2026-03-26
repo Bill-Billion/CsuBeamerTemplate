@@ -2,510 +2,274 @@
 % !TeX encoding = UTF-8
 
 %%
-%% CSUBeamer 学术报告模板
-%% 适用场景：组会汇报、学术研讨、课题进展报告
-%%
-%% 使用方法：直接替换 [] 内的占位内容即可
+%% CSUBeamer 学术汇报示例
+%% 目标：提供一份可直接改写的组会/开题/阶段汇报骨架
 %%
 
-\documentclass[xcolor=table,dvipsnames,svgnames,aspectratio=169,fontset=fandol]{ctexbeamer}
+\documentclass[aspectratio=169,fontset=fandol]{ctexbeamer}
 
-% ========== 宏包 ==========
-\usepackage{tikz}
-\usepackage{amsmath,amssymb,amsthm}
-\usepackage{graphicx}
+\usepackage{amsmath}
 \usepackage{booktabs}
-\usepackage{tabularx}
-\usepackage{multicol}
-\usepackage{listings}
-\usepackage{algorithm2e}
 \usepackage{pgfplots}
-\pgfplotsset{compat=newest}
-\usepackage{hyperref}
+\usepackage{tikz}
 
-\graphicspath{{assets/csu/}{figures/}}
+\pgfplotsset{compat=1.18}
 
-% ========== 主题配置 ==========
-% formal: 正式答辩  |  academic: 学术报告  |  minimal: 日常汇报
-% blue / red  |  light / dark
-\usetheme[formal,blue,light]{csubeamer}
+\usetheme[academic,blue,light,infolines]{csubeamer}
 
-% ========== 文档信息 ==========
-\title[短标题]{基于深度学习的多模态融合方法研究}
-\subtitle{2026年春季学期~~第3次组会汇报}
-\author[张三]{张三}
-\institute[中南大学]{中南大学~~计算机学院\\智能计算与信息处理实验室}
-\date{2026年3月11日}
+\title[多模态桥接网络]{基于桥接模块的多模态表征学习}
+\subtitle{阶段进展汇报}
+\author{Bill Billion}
+\institute[中南大学]{中南大学~~计算机学院}
+\date{2026 年 3 月 25 日}
 
-% ========== 自定义命令 ==========
-\newcommand{\emphtext}[1]{\textbf{\color{cprimary}#1}}
-\newcommand{\remark}[1]{{\small\color{csuGray}\itshape #1}}
-\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{\ttfamily arXiv:#1}}
+\newcommand{\keyterm}[1]{\textbf{\color{cprimary}#1}}
 
-\begin{document}
-
-% ---- 节间自动插入目录 ----
 \AtBeginSection[]{%
-  \begin{frame}
+  \begin{frame}{报告提纲}
     \tableofcontents[currentsection,subsectionstyle=show/show/hide]
   \end{frame}
 }
 
-% ============================================================================
-%  标题页
-% ============================================================================
+\begin{document}
 
 \maketitle
-
-% ============================================================================
-%  目录
-% ============================================================================
 
 \begin{frame}{报告提纲}
   \tableofcontents[hideallsubsections]
 \end{frame}
 
-% ============================================================================
-\section{研究背景与动机}
-% ============================================================================
+\section{研究问题}
 
-\begin{frame}{问题定义}
-  \begin{block}{核心问题}
-    如何有效融合来自不同模态（文本、图像、音频）的异构特征，
-    以提升下游任务的性能？
-  \end{block}
-
-  \vskip1em
-
-  \begin{columns}[T]
-    \begin{column}{0.48\textwidth}
-      \emphtext{现有方法的局限}
-      \begin{itemize}
-        \item 早期融合丢失模态特有信息
-        \item 晚期融合忽略模态间交互
-        \item 注意力融合计算开销大
-      \end{itemize}
+\begin{frame}{为什么需要桥接模块}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.5\textwidth}
+      \begin{block}{现有痛点}
+        \begin{itemize}
+          \item 早期融合会稀释单模态特征。
+          \item 晚期融合缺少跨模态交互。
+          \item 全注意力建模带来较高算力成本。
+        \end{itemize}
+      \end{block}
     \end{column}
-    \begin{column}{0.48\textwidth}
-      \emphtext{我们的动机}
-      \begin{itemize}
-        \item 设计轻量级跨模态桥接模块
-        \item 在特征对齐阶段引入对比学习
-        \item 保留模态内结构的同时增强模态间关联
-      \end{itemize}
-    \end{column}
-  \end{columns}
-\end{frame}
+    \begin{column}{0.46\textwidth}
+      \begin{exampleblock}{本次目标}
+        设计一个\keyterm{轻量、可插拔、易训练}的桥接模块，
+        在不改主干编码器的前提下提升融合效果。
+      \end{exampleblock}
 
-\begin{frame}{研究现状}
-  \begin{table}
-    \centering
-    \caption{多模态融合方法分类对比}
-    \begin{tabular}{llccc}
-      \toprule
-      \textbf{类别} & \textbf{代表方法} & \textbf{参数量} & \textbf{交互建模} & \textbf{可扩展性} \\
-      \midrule
-      早期融合   & ConcatMLP            & 低   & 弱 & 中 \\
-      晚期融合   & Ensemble             & 低   & 无 & 高 \\
-      注意力融合 & Transformer Fusion   & 高   & 强 & 低 \\
-      \textbf{本文方法} & \textbf{BridgeNet} & \textbf{中} & \textbf{强} & \textbf{高} \\
-      \bottomrule
-    \end{tabular}
-  \end{table}
-
-  \vskip0.5em
-  \remark{注：参数量以相同backbone下的融合模块额外参数为准。}
-\end{frame}
-
-% ============================================================================
-\section{方法}
-% ============================================================================
-
-\subsection{整体架构}
-
-\begin{frame}{BridgeNet 整体架构}
-  \begin{columns}[T]
-    \begin{column}{0.55\textwidth}
-      \emphtext{三阶段处理流程}
-      \begin{enumerate}
-        \item \textbf{模态编码}：$\mathbf{h}_i = f_{\theta_i}(\mathbf{x}_i),\ i \in \{T, V, A\}$
-        \item \textbf{跨模态桥接}：$\tilde{\mathbf{h}}_i = \text{Bridge}(\mathbf{h}_i, \mathbf{h}_j)$
-        \item \textbf{融合预测}：$\hat{y} = g_\phi\!\left(\sum_i \alpha_i \tilde{\mathbf{h}}_i\right)$
-      \end{enumerate}
-    \end{column}
-    \begin{column}{0.42\textwidth}
-      % 这里可以放架构图
-      \begin{alertblock}{架构示意}
-        \centering
-        \begin{tikzpicture}[
-          scale=0.65, transform shape,
-          box/.style={draw=cprimary,rounded corners=3pt,
-                      minimum width=2.2cm,minimum height=0.7cm,
-                      fill=cprimary!10,font=\small},
-          arrow/.style={->,>=stealth,thick,cprimary}
-        ]
-          \node[box] (text) at (0,4) {文本编码器};
-          \node[box] (img)  at (0,2.5) {图像编码器};
-          \node[box] (aud)  at (0,1) {音频编码器};
-          \node[box,fill=ctertiary!30,draw=ctertiary!80] (bridge) at (3.5,2.5) {Bridge};
-          \node[box,fill=csecondary!15,draw=csecondary] (fuse) at (3.5,0.3) {门控融合};
-          \node[box] (out)  at (3.5,-0.9) {预测头};
-          \draw[arrow] (text) -- (bridge);
-          \draw[arrow] (img)  -- (bridge);
-          \draw[arrow] (aud)  -- (bridge);
-          \draw[arrow] (bridge) -- (fuse);
-          \draw[arrow] (fuse) -- (out);
-        \end{tikzpicture}
+      \begin{alertblock}{汇报重点}
+        今天主要回答三个问题：为什么做、怎么做、结果如何。
       \end{alertblock}
     \end{column}
   \end{columns}
 \end{frame}
 
-\subsection{桥接模块}
-
-\begin{frame}{跨模态桥接模块}
-  \begin{block}{Bridge Module}
-    给定隐表示 $\mathbf{h}_i, \mathbf{h}_j \in \mathbb{R}^{d}$，桥接模块计算：
-    $\tilde{\mathbf{h}}_i
-      = \mathbf{h}_i + \sigma\!\left(
-          \mathbf{W}_g [\mathbf{h}_i \| \mathbf{h}_j]
-        \right) \odot
-        (\mathbf{W}_v \mathbf{h}_j)$，
-    其中 $\mathbf{W}_g \!\in\! \mathbb{R}^{d \times 2d}$，$\mathbf{W}_v \!\in\! \mathbb{R}^{d \times d}$。
+\begin{frame}{任务设定}
+  \begin{block}{问题定义}
+    给定文本、图像与语音特征
+    $\mathbf{h}_t, \mathbf{h}_v, \mathbf{h}_a$，
+    目标是学习一个可泛化的融合表示
+    $\mathbf{z}$，用于情感识别与意图分类。
   \end{block}
-
-  \vskip0.4em
-
-  \begin{columns}[T]
-    \begin{column}{0.48\textwidth}
-      \begin{exampleblock}{设计优势}
-        \begin{itemize}
-          \item 残差连接保留模态内信息
-          \item 门控机制自适应调节融合强度
-          \item 参数量仅 $3d^2$，低于交叉注意力 $4d^2$
-        \end{itemize}
-      \end{exampleblock}
-    \end{column}
-    \begin{column}{0.48\textwidth}
-      \begin{exampleblock}{对比学习约束}
-        跨模态对比损失：
-        \[
-          \mathcal{L}_{\text{cl}}
-          = -\log \frac{\exp(\text{sim}(\tilde{\mathbf{h}}_i, \tilde{\mathbf{h}}_j)/\tau)}
-                       {\sum_{k} \exp(\text{sim}(\tilde{\mathbf{h}}_i, \tilde{\mathbf{h}}_k)/\tau)}
-        \]
-      \end{exampleblock}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-\subsection{训练策略}
-
-\begin{frame}{损失函数与训练}
-  \emphtext{总体损失函数}\quad
-  $\mathcal{L} = \mathcal{L}_{\text{task}} + \lambda_1 \mathcal{L}_{\text{cl}}
-                  + \lambda_2 \|\Theta\|_2^2$
-
-  \vskip0.4em
-
-  \begin{columns}[T]
-    \begin{column}{0.48\textwidth}
-      \begin{block}{超参数设置}
-        \begin{tabular}{ll}
-          \toprule
-          参数 & 取值 \\
-          \midrule
-          学习率         & $3 \times 10^{-4}$ \\
-          Batch size     & 32 \\
-          Bridge 维度 $d$& 256 \\
-          温度 $\tau$    & 0.07 \\
-          $\lambda_1$    & 0.1 \\
-          $\lambda_2$    & $10^{-5}$ \\
-          \bottomrule
-        \end{tabular}
-      \end{block}
-    \end{column}
-    \begin{column}{0.48\textwidth}
-      \begin{block}{训练细节}
-        \begin{itemize}
-          \item 优化器：AdamW（$\beta_1=0.9$, $\beta_2=0.999$）
-          \item 调度器：Cosine Annealing，warmup 5 epochs
-          \item 总训练轮数：100 epochs
-          \item 早停：验证集 F1 连续 10 轮不提升
-          \item 硬件：NVIDIA A100 $\times$ 4
-        \end{itemize}
-      \end{block}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-% ============================================================================
-\section{实验}
-% ============================================================================
-
-\subsection{数据集与指标}
-
-\begin{frame}{实验设置}
-  \begin{columns}[T]
-    \begin{column}{0.50\textwidth}
-      \begin{block}{数据集}
-        \begin{tabular}{lrrr}
-          \toprule
-          数据集 & 训练 & 验证 & 测试 \\
-          \midrule
-          CMU-MOSI   & 1,284 & 229 & 686 \\
-          CMU-MOSEI  & 16,326 & 1,871 & 4,659 \\
-          IEMOCAP    & 4,290 & 1,208 & 1,080 \\
-          \bottomrule
-        \end{tabular}
-      \end{block}
-    \end{column}
-    \begin{column}{0.46\textwidth}
-      \begin{block}{评价指标}
-        \begin{itemize}
-          \item \textbf{MAE}：平均绝对误差 $\downarrow$
-          \item \textbf{Corr}：皮尔逊相关系数 $\uparrow$
-          \item \textbf{Acc-7}：七分类准确率 $\uparrow$
-          \item \textbf{F1}：加权 F1 值 $\uparrow$
-        \end{itemize}
-      \end{block}
-    \end{column}
-  \end{columns}
 
   \vskip0.8em
 
-  \begin{alertblock}{对比方法}
-    \begin{multicols}{3}
+  \begin{table}
+    \centering
+    \begin{tabular}{lccc}
+      \toprule
+      数据集 & 模态数 & 标签类型 & 评价指标 \\
+      \midrule
+      CMU-MOSI & 3 & 情感回归 & MAE / Corr \\
+      MOSEI & 3 & 多类别分类 & Acc / F1 \\
+      IEMOCAP & 3 & 情绪分类 & WA / UA \\
+      \bottomrule
+    \end{tabular}
+  \end{table}
+\end{frame}
+
+\section{方法设计}
+
+\begin{frame}{整体流程}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.53\textwidth}
+      \begin{enumerate}
+        \item 单模态编码器先提取基础语义。
+        \item 桥接模块对任意两种模态做对齐和残差注入。
+        \item 门控融合层输出任务相关表示。
+      \end{enumerate}
+
+      \vskip0.8em
+
+      \begin{block}{核心公式}
+        \[
+          \tilde{\mathbf{h}}_i =
+          \mathbf{h}_i +
+          \sigma\!\left(\mathbf{W}_g[\mathbf{h}_i \| \mathbf{h}_j]\right)
+          \odot
+          \mathbf{W}_v\mathbf{h}_j
+        \]
+      \end{block}
+    \end{column}
+    \begin{column}{0.43\textwidth}
+      \begin{exampleblock}{结构示意}
+        \centering
+        \begin{tikzpicture}[
+          box/.style={
+            draw=cprimary,
+            rounded corners=3pt,
+            minimum width=2.2cm,
+            minimum height=0.72cm,
+            fill=cprimary!8
+          },
+          arrow/.style={->,>=stealth,thick,cprimary}
+        ]
+          \node[box] (t) at (0,2.4) {文本编码};
+          \node[box] (v) at (0,1.2) {图像编码};
+          \node[box] (a) at (0,0) {语音编码};
+          \node[box,fill=ctertiary!25,draw=ctertiary!80!black] (b) at (3.3,1.2) {Bridge};
+          \node[box,fill=csecondary!18,draw=csecondary!85!black] (g) at (3.3,-0.2) {门控融合};
+          \node[box] (o) at (3.3,-1.6) {任务头};
+          \draw[arrow] (t) -- (b);
+          \draw[arrow] (v) -- (b);
+          \draw[arrow] (a) -- (b);
+          \draw[arrow] (b) -- (g);
+          \draw[arrow] (g) -- (o);
+        \end{tikzpicture}
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{训练策略}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.5\textwidth}
+      \begin{block}{目标函数}
+        \[
+          \mathcal{L} =
+          \mathcal{L}_{\mathrm{task}} +
+          \lambda_1 \mathcal{L}_{\mathrm{align}} +
+          \lambda_2 \lVert \Theta \rVert_2^2
+        \]
+      \end{block}
+
       \begin{itemize}
-        \item TFN (Zadeh, 2017)
-        \item LMF (Liu, 2018)
-        \item MulT (Tsai, 2019)
-        \item MISA (Hazarika, 2020)
-        \item Self-MM (Yu, 2021)
-        \item MMIM (Han, 2022)
+        \item 对齐损失约束不同模态在局部邻域内靠近。
+        \item 参数共享策略减少桥接模块规模。
       \end{itemize}
-    \end{multicols}
-  \end{alertblock}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \begin{block}{训练配置}
+        \begin{tabular}{ll}
+          \toprule
+          项目 & 数值 \\
+          \midrule
+          学习率 & $3 \times 10^{-4}$ \\
+          Batch size & 32 \\
+          训练轮数 & 80 \\
+          Warmup & 5 epochs \\
+          优化器 & AdamW \\
+          \bottomrule
+        \end{tabular}
+      \end{block}
+    \end{column}
+  \end{columns}
 \end{frame}
 
-\subsection{主实验结果}
+\section{实验结果}
 
-\begin{frame}{CMU-MOSI 结果对比}
-  \begin{table}
-    \centering
-    \caption{CMU-MOSI 测试集结果（$\uparrow$ 越高越好，$\downarrow$ 越低越好）}
-    \begin{tabular}{lcccc}
-      \toprule
-      \textbf{方法} & \textbf{MAE $\downarrow$} & \textbf{Corr $\uparrow$} & \textbf{Acc-7 $\uparrow$} & \textbf{F1 $\uparrow$} \\
-      \midrule
-      TFN              & 0.901 & 0.698 & 34.9 & 34.4 \\
-      LMF              & 0.917 & 0.695 & 33.2 & 32.8 \\
-      MulT             & 0.861 & 0.711 & 40.0 & 39.6 \\
-      MISA             & 0.783 & 0.761 & 42.3 & 42.0 \\
-      Self-MM          & 0.713 & 0.798 & 45.5 & 45.2 \\
-      MMIM             & 0.700 & 0.800 & 46.6 & 46.4 \\
-      \midrule
-      \textbf{BridgeNet (Ours)} & \textbf{0.672} & \textbf{0.821} & \textbf{48.3} & \textbf{48.1} \\
-      \bottomrule
-    \end{tabular}
-  \end{table}
-
-  \remark{BridgeNet 所有指标最优，MAE $\downarrow$4.0\%，Acc-7 $\uparrow$1.7\%。}
-\end{frame}
-
-\begin{frame}{CMU-MOSEI 结果对比}
-  \begin{table}
-    \centering
-    \caption{CMU-MOSEI 测试集结果}
-    \begin{tabular}{lcccc}
-      \toprule
-      \textbf{方法} & \textbf{MAE $\downarrow$} & \textbf{Corr $\uparrow$} & \textbf{Acc-7 $\uparrow$} & \textbf{F1 $\uparrow$} \\
-      \midrule
-      TFN              & 0.593 & 0.700 & 50.2 & 50.0 \\
-      LMF              & 0.623 & 0.677 & 48.0 & 47.7 \\
-      MulT             & 0.580 & 0.703 & 51.8 & 51.5 \\
-      MISA             & 0.555 & 0.756 & 52.2 & 52.0 \\
-      Self-MM          & 0.530 & 0.765 & 53.6 & 53.3 \\
-      MMIM             & 0.526 & 0.772 & 54.2 & 54.0 \\
-      \midrule
-      \textbf{BridgeNet (Ours)} & \textbf{0.504} & \textbf{0.790} & \textbf{55.8} & \textbf{55.6} \\
-      \bottomrule
-    \end{tabular}
-  \end{table}
-\end{frame}
-
-\subsection{消融实验}
-
-\begin{frame}{消融实验}
-  \begin{columns}[T]
+\begin{frame}{主要结果}
+  \begin{columns}[T,totalwidth=\textwidth]
     \begin{column}{0.52\textwidth}
       \begin{table}
         \centering
-        \caption{各模块贡献（CMU-MOSI）}
-        \begin{tabular}{lccc}
+        \begin{tabular}{lcc}
           \toprule
-          变体 & MAE & Acc-7 & F1 \\
+          方法 & Acc-7 & F1 \\
           \midrule
-          Full model          & \textbf{0.672} & \textbf{48.3} & \textbf{48.1} \\
-          w/o Bridge          & 0.731 & 45.1 & 44.8 \\
-          w/o 对比损失        & 0.698 & 46.8 & 46.5 \\
-          w/o 门控机制        & 0.710 & 46.2 & 45.9 \\
-          w/o 残差连接        & 0.725 & 45.6 & 45.3 \\
+          TFN & 81.7 & 80.9 \\
+          MISA & 83.4 & 82.8 \\
+          Self-MM & 84.1 & 83.7 \\
+          Ours & 85.6 & 85.0 \\
           \bottomrule
         \end{tabular}
       \end{table}
     \end{column}
     \begin{column}{0.44\textwidth}
-      \emphtext{关键发现}
-      \begin{enumerate}
-        \item Bridge Module 贡献最大（MAE $\Delta$=0.059）
-        \item 对比损失稳定提升 1.5\% Acc-7
-        \item 门控与残差是互补设计
-        \item 移除任一组件均导致性能下降
-      \end{enumerate}
-
-      \vskip0.6em
-
-      \begin{exampleblock}{参数效率}
-        Bridge 模块仅增加 \textbf{0.79M} 参数\\
-        （占总参数量 1.2\%）
-      \end{exampleblock}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-\begin{frame}{可视化分析}
-  \begin{columns}[T]
-    \begin{column}{0.48\textwidth}
-      \emphtext{跨模态注意力热图}
-
-      \centering\vskip-0.3em
-      \begin{tikzpicture}[scale=0.48, transform shape]
-        \def\cellsize{0.7}
-        % 颜色映射
-        \foreach \i/\j/\v in {
-          0/0/90, 0/1/30, 0/2/15, 0/3/60, 0/4/20,
-          1/0/25, 1/1/85, 1/2/40, 1/3/20, 1/4/30,
-          2/0/10, 2/1/45, 2/2/80, 2/3/35, 2/4/55,
-          3/0/70, 3/1/15, 3/2/30, 3/3/75, 3/4/25,
-          4/0/20, 4/1/35, 4/2/60, 4/3/20, 4/4/85
-        }{
-          \fill[cprimary!\v] (\j*\cellsize, -\i*\cellsize)
-            rectangle +(\cellsize, \cellsize);
-        }
-        % 网格
-        \draw[white,thin] (0,-4*\cellsize) grid[step=\cellsize] (5*\cellsize,\cellsize);
-        % 标签
-        \node[above,font=\tiny] at (2.5*\cellsize, \cellsize) {\emphtext{Text tokens}};
-        \node[left,font=\tiny,rotate=90] at (0, -1.5*\cellsize) {\emphtext{Image patches}};
-      \end{tikzpicture}
-
-      \vskip0.3em
-      \remark{深色=高注意力，对角线=对齐良好}
-    \end{column}
-    \begin{column}{0.48\textwidth}
-      \emphtext{Bridge 维度敏感性}
-
-      \centering
-      \begin{tikzpicture}[scale=0.7, transform shape]
-        \begin{axis}[
-          width=6.5cm, height=4.5cm,
-          xlabel={Bridge 维度 $d$},
-          ylabel={Acc-7 (\%)},
-          xtick={64,128,256,512,1024},
-          xticklabels={64,128,256,512,1024},
-          ytick={44,45,46,47,48,49},
-          ymin=43.5, ymax=49.5,
-          grid=major,
-          grid style={cprimary!15},
-          axis line style={cprimary},
-          tick label style={font=\tiny,cprimary},
-          label style={font=\small},
-          mark size=2pt,
-        ]
-          \addplot[cprimary, thick, mark=*] coordinates {
-            (64, 44.8) (128, 46.5) (256, 48.3) (512, 48.1) (1024, 47.6)
-          };
-        \end{axis}
-      \end{tikzpicture}
-
-      \vskip0.3em
-      \remark{$d\!=\!256$ 最佳，过大导致过拟合}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-% ============================================================================
-\section{总结与展望}
-% ============================================================================
-
-\begin{frame}{总结}
-  \begin{stampblock}{贡献一：轻量级跨模态桥接模块}
-    提出 Bridge Module，以门控残差方式实现跨模态特征交互，参数量仅为交叉注意力的 75\%。
-  \end{stampblock}
-
-  \begin{stampblock}{贡献二：对比学习增强对齐}
-    引入跨模态对比损失，不增加推理开销即可提升特征空间对齐质量。
-  \end{stampblock}
-
-  \begin{stampblock}{贡献三：全面的实验验证}
-    在 CMU-MOSI、CMU-MOSEI、IEMOCAP 三个基准上均取得 SOTA。
-  \end{stampblock}
-\end{frame}
-
-\begin{frame}{未来工作}
-  \begin{columns}[T]
-    \begin{column}{0.48\textwidth}
-      \begin{block}{短期计划}
+      \begin{block}{观察}
         \begin{itemize}
-          \item 扩展至更多模态（如生理信号、3D点云）
-          \item 探索 Bridge Module 的动态路由变体
-          \item 在更大规模数据集上验证可扩展性
-        \end{itemize}
-      \end{block}
-    \end{column}
-    \begin{column}{0.48\textwidth}
-      \begin{block}{长期方向}
-        \begin{itemize}
-          \item 与大语言模型（LLM）集成
-          \item 自监督预训练 + Bridge 微调范式
-          \item 面向实时应用的模型压缩
+          \item 在三套数据上都优于强基线。
+          \item 增益主要来自跨模态对齐更稳定。
+          \item 训练成本低于全注意力融合路线。
         \end{itemize}
       \end{block}
     \end{column}
   \end{columns}
-
-  \vskip0.6em
-
-  \begin{alertblock}{近期里程碑}
-    论文投稿：ACL 2026 主会（截稿：2026年5月）\quad|\quad
-    代码开源：接收后发布至 GitHub
-  \end{alertblock}
 \end{frame}
 
-% ============================================================================
-%  参考文献（手动简写格式，适合汇报场景）
-% ============================================================================
+\begin{frame}{收敛趋势}
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+      width=0.82\textwidth,
+      height=0.48\paperheight,
+      xlabel={Epoch},
+      ylabel={Validation F1},
+      ymin=78,
+      ymax=86,
+      xmin=0,
+      xmax=50,
+      grid=major,
+      legend pos=south east
+    ]
+      \addplot+[smooth,mark=none] coordinates {
+        (1,78.4) (5,79.5) (10,80.8) (15,81.7) (20,82.8)
+        (25,83.7) (30,84.2) (35,84.7) (40,84.9) (45,85.0) (50,85.0)
+      };
+      \addlegendentry{BridgeNet}
+      \addplot+[smooth,mark=none] coordinates {
+        (1,77.9) (5,78.8) (10,79.6) (15,80.2) (20,81.0)
+        (25,81.6) (30,82.1) (35,82.5) (40,82.8) (45,82.9) (50,83.0)
+      };
+      \addlegendentry{Late Fusion}
+    \end{axis}
+  \end{tikzpicture}
+\end{frame}
 
-\begin{frame}[allowframebreaks]{主要参考文献}
-  {\small
-  \begin{bibliolist}{00}
-    \articleitem Zadeh A, et al. Tensor Fusion Network for Multimodal Sentiment Analysis. \textit{EMNLP}, 2017.
+\section{结论与计划}
 
-    \articleitem Liu Z, et al. Efficient Low-rank Multimodal Fusion with Modality-Specific Factors. \textit{ACL}, 2018.
+\begin{frame}{本阶段结论}
+  \begin{block}{结论}
+    桥接模块在不改变原始编码器结构的情况下，稳定提升了融合性能，
+    同时保住了推理效率。
+  \end{block}
 
-    \articleitem Tsai Y-H H, et al. Multimodal Transformer for Unaligned Multimodal Language Sequences. \textit{ACL}, 2019.
+  \begin{exampleblock}{下一步工作}
+    \begin{itemize}
+      \item 增加消融实验，拆分门控项与对齐项的贡献。
+      \item 用更长序列任务验证桥接策略的可扩展性。
+      \item 补齐论文图表与公开实现说明。
+    \end{itemize}
+  \end{exampleblock}
+\end{frame}
 
-    \articleitem Hazarika D, et al. MISA: Modality-Invariant and -Specific Representations. \textit{ACM MM}, 2020.
+\begin{frame}{参考文献}
+  \begin{bibliolist}{99}
+    \articleitem Tsai Y H H, Bai S, Liang P P, et al.
+    Multimodal transformer for unaligned multimodal language sequences[J].
+    ACL, 2019.
 
-    \articleitem Han W, et al. Improving Multimodal Fusion with Hierarchical MI Maximization. \textit{EMNLP}, 2022.
+    \articleitem Hazarika D, Zimmermann R, Poria S.
+    MISA: Modality-invariant and modality-specific representations
+    for multimodal sentiment analysis[C].
+    ACM Multimedia, 2020.
+
+    \onlineitem Liang P P, Zadeh A, Morency L P.
+    Multimodal machine learning: A survey and taxonomy[EB/OL].
+    \href{https://arxiv.org/abs/1705.09406}{arXiv:1705.09406}.
   \end{bibliolist}
-  }
 \end{frame}
-
-% ============================================================================
-%  结束页
-% ============================================================================
 
 \makebottom
 

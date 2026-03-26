@@ -2,11 +2,11 @@
 %% This is file `beamercolorthemecsubeamer.sty',
 %% Color theme for CSUBeamer.
 %%
-%% Copyright (C) 2026 Central South University
-%% Licensed under the Apache License, Version 2.0.
+%% Copyright (C) 2026 Bill Billion
+%% Licensed as described in LICENSE.txt.
 %%
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{beamercolorthemecsubeamer}[2026/03/11 v1.0.0 csubeamer color theme]
+\ProvidesPackage{beamercolorthemecsubeamer}[2026/03/25 v1.1.0 csubeamer color theme]
 
 \RequirePackage{csuvi}
 
@@ -38,11 +38,50 @@
   \colorlet{cquaternary}{black}
 \fi
 
+% ---- 页面语义色 ----
+% dark 模式不再只改导航条，而是把正文、Block、目录和页脚一起切换。
+\if\EqualOption{color}{lum}{light}
+  \colorlet{cpagebg}{white}
+  \colorlet{cpagefg}{black}
+  \colorlet{csurface}{white}
+  \colorlet{csurfacealt}{cprimary!6}
+  \colorlet{cborder}{cprimary!20}
+  \colorlet{cmuted}{csuGray}
+  \colorlet{ctitlefg}{cprimary}
+  \colorlet{cstructure}{cprimary}
+  \colorlet{cnavbg}{cprimary}
+  \colorlet{cnavfg}{white}
+  \colorlet{cnavsubbg}{cprimary!16}
+  \colorlet{cnavsubfg}{cprimary}
+  \colorlet{cfootfg}{cprimary}
+  \colorlet{cblocktitle}{cprimary!90!black}
+  \colorlet{calerttitle}{csecondary}
+  \colorlet{cexampletitle}{ctertiary!85!black}
+\else
+  \colorlet{cpagebg}{cprimary!10!black}
+  \colorlet{cpagefg}{white}
+  \colorlet{csurface}{cprimary!18!black}
+  \colorlet{csurfacealt}{cprimary!28!black}
+  \colorlet{cborder}{white!18}
+  \colorlet{cmuted}{white!72}
+  \colorlet{ctitlefg}{white}
+  \colorlet{cstructure}{cprimary!45!white}
+  \colorlet{cnavbg}{cprimary!70!black}
+  \colorlet{cnavfg}{white}
+  \colorlet{cnavsubbg}{white!8!cpagebg}
+  \colorlet{cnavsubfg}{white!86}
+  \colorlet{cfootfg}{white}
+  \colorlet{cblocktitle}{cprimary!62!black}
+  \colorlet{calerttitle}{csecondary!78!black}
+  \colorlet{cexampletitle}{ctertiary!72!black}
+\fi
+
 % ============================================================================
 % Structure
 % ============================================================================
 
-\setbeamercolor{structure}{fg=cprimary}
+\setbeamercolor{structure}{fg=cstructure}
+\setbeamercolor{local structure}{parent=structure}
 
 % ============================================================================
 % Palette (light/dark)
@@ -50,67 +89,79 @@
 
 \if\EqualOption{color}{lum}{light}
   \setbeamercolor{palette primary}{bg=white,fg=cprimary}
-  \setbeamercolor{palette secondary}{bg=white,fg=cprimary!50!csecondary}
-  \setbeamercolor{palette tertiary}{bg=white,fg=csecondary}
+  \setbeamercolor{palette secondary}{bg=csurfacealt,fg=cprimary!70!black}
+  \setbeamercolor{palette tertiary}{bg=csurfacealt,fg=csecondary!70!black}
 \else
-  \setbeamercolor{palette primary}{bg=cprimary,fg=white}
-  \setbeamercolor{palette secondary}{bg=cprimary!50!csecondary,fg=white}
-  \setbeamercolor{palette tertiary}{bg=csecondary,fg=white}
+  \setbeamercolor{palette primary}{bg=cnavbg,fg=cnavfg}
+  \setbeamercolor{palette secondary}{bg=csurface,fg=white!90}
+  \setbeamercolor{palette tertiary}{bg=csurfacealt,fg=white!82}
 \fi
 
 % ============================================================================
 % Background & Normal Text
 % ============================================================================
 
-\setbeamercolor{background canvas}{bg=white}
-\setbeamercolor{normal text}{fg=black,bg=black!40}
+\setbeamercolor{background canvas}{bg=cpagebg}
+\setbeamercolor{normal text}{fg=cpagefg,bg=cpagebg}
 
 % ============================================================================
 % Title Elements
 % ============================================================================
 
 \setbeamercolor*{block title}{parent=structure}
-\setbeamercolor{titlelike}{bg=,fg=cprimary}
-\setbeamercolor{title}{use={palette primary},fg=palette primary.fg,bg=}
-\setbeamercolor{subtitle}{use={palette secondary},fg=palette secondary.fg,bg=}
-\setbeamercolor{author}{use={palette primary},bg=,fg=palette primary.fg}
+\setbeamercolor{titlelike}{bg=,fg=ctitlefg}
+\setbeamercolor{title}{bg=,fg=ctitlefg}
+\setbeamercolor{subtitle}{bg=,fg=cmuted}
+\setbeamercolor{author}{bg=,fg=cpagefg}
 \setbeamercolor{institute}{parent=author}
 \setbeamercolor{date}{parent=author}
-\setbeamercolor{logo}{bg=,fg=cprimary}
+\setbeamercolor{framesubtitle}{bg=,fg=cmuted}
+\setbeamercolor{logo}{bg=,fg=ctitlefg}
 
 % ============================================================================
 % Block
 % ============================================================================
 
-\setbeamercolor{block title}{fg=white,bg=cprimary!90}
-\setbeamercolor{block title alerted}{use=alerted text,fg=white,bg=csecondary}
-\setbeamercolor{block title example}{use=example text,fg=cquaternary,bg=ctertiary}
+\setbeamercolor{block title}{fg=white,bg=cblocktitle}
+\setbeamercolor{block title alerted}{fg=white,bg=calerttitle}
+\setbeamercolor{block title example}{fg=white,bg=cexampletitle}
 
-\setbeamercolor{block body}{parent=normal text,use=block title,bg=block title.bg!15}
-\setbeamercolor{block body alerted}{parent=normal text,
-  use=block title alerted,bg=block title alerted.bg!15}
-\setbeamercolor{block body example}{parent=normal text,
-  use=block title example,bg=block title example.bg!15}
+\setbeamercolor{block body}{parent=normal text,bg=csurface}
+\setbeamercolor{block body alerted}{parent=normal text,bg=csurfacealt}
+\setbeamercolor{block body example}{parent=normal text,bg=csurfacealt}
 \setbeamercolor{block body stamp}{bg=}
 
 % ============================================================================
 % Navigation & Frame
 % ============================================================================
 
-\setbeamercolor{footnote}{fg=cprimary,bg=}
+\setbeamercolor{footnote}{fg=ctitlefg,bg=}
+\setbeamercolor{footline}{fg=cfootfg,bg=}
 \setbeamercolor{part title}{parent={palette primary}}
 \setbeamercolor{section title}{parent={palette secondary}}
 \setbeamercolor{subsection title}{parent={palette tertiary}}
 
-\setbeamercolor{section in head/foot}{fg=white,bg=cprimary}
-\setbeamercolor{subsection in head/foot}{fg=cprimary,bg=cprimary!20}
+\setbeamercolor{section in head/foot}{fg=cnavfg,bg=cnavbg}
+\setbeamercolor{subsection in head/foot}{fg=cnavsubfg,bg=cnavsubbg}
 \setbeamercolor{institute in head/foot}{fg=white,bg=}
-\setbeamercolor{page number in head/foot}{fg=white,bg=}
+\setbeamercolor{page number in head/foot}{fg=cfootfg,bg=}
 
-\setbeamercolor{frametitle}{use=titlelike,bg=white,fg=titlelike.fg}
+\setbeamercolor{frametitle}{bg=csurface,fg=ctitlefg}
 \setbeamercolor{frametitle right}{parent=subsection in head/foot}
 
-\setbeamercolor{alerted text}{fg=cprimary}
+\setbeamercolor{alerted text}{fg=ctitlefg}
+\setbeamercolor{caption name}{fg=ctitlefg}
+\setbeamercolor{section in toc}{fg=cpagefg}
+\setbeamercolor{subsection in toc}{fg=cmuted}
+\setbeamercolor{sidebar}{bg=csurface,fg=cpagefg}
+\setbeamercolor{title in sidebar}{fg=ctitlefg}
+\setbeamercolor{author in sidebar}{fg=cmuted}
+\setbeamercolor{section in sidebar}{fg=ctitlefg,bg=csurface}
+\setbeamercolor{section in sidebar shaded}{fg=cmuted,bg=csurface}
+\setbeamercolor{subsection in sidebar}{fg=cpagefg,bg=csurfacealt}
+\setbeamercolor{subsection in sidebar shaded}{fg=cmuted,bg=csurface}
+\setbeamercolor{subsubsection in sidebar}{fg=cpagefg,bg=csurfacealt}
+\setbeamercolor{subsubsection in sidebar shaded}{fg=cmuted,bg=csurface}
 
 \endinput
 %%

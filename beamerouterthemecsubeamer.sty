@@ -3,11 +3,11 @@
 %% Outer theme for CSUBeamer.
 %% Handles: navigation bars, frametitle, footline, logo placement.
 %%
-%% Copyright (C) 2026 Central South University
-%% Licensed under the Apache License, Version 2.0.
+%% Copyright (C) 2026 Bill Billion
+%% Licensed as described in LICENSE.txt.
 %%
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{beamerouterthemecsubeamer}[2026/03/11 v1.0.0 csubeamer outer theme]
+\ProvidesPackage{beamerouterthemecsubeamer}[2026/03/25 v1.1.0 csubeamer outer theme]
 
 \RequirePackage{csuvi}
 
@@ -96,9 +96,8 @@
 \if\EqualOption{outer}{nav}{miniframes}
   \useoutertheme[footline=institutetitle]{miniframes}
 \else\if\EqualOption{outer}{nav}{sidebar}
-    \useoutertheme{sidebar}
-    \logo{\csubadge[1cm]}
-    \def\csubeamer@outer@logopos{topright}
+    \useoutertheme[left,width=2.8\baselineskip]{sidebar}
+    \logo{\csubadge[0.82cm]}
     \AtBeginDocument{
       \setbeamertemplate{frametitle}[sidebar theme]
     }
@@ -115,61 +114,70 @@
   \setbeamercolor{frametitle}{use=palette primary,
     bg=palette primary.bg,fg=palette primary.fg}
 \else\if\EqualOption{outer}{nav}{infolines}
-  \setbeamercolor{author in head/foot}{use=structure,fg=white,bg=structure}
-  \setbeamercolor{title in head/foot}{use=structure,fg=structure,bg=structure!10}
-  \setbeamercolor{date in head/foot}{use=structure,fg=structure,bg=structure!20}
+  \setbeamercolor{author in head/foot}{use=palette primary,fg=palette primary.fg,bg=palette primary.bg}
+  \setbeamercolor{title in head/foot}{use={normal text,palette secondary},fg=normal text.fg,bg=palette secondary.bg}
+  \setbeamercolor{date in head/foot}{use={normal text,palette tertiary},fg=normal text.fg,bg=palette tertiary.bg}
   \setbeamercolor{section in head/foot}{parent=author in head/foot}
   \setbeamercolor{subsection in head/foot}{parent=date in head/foot}
   \setbeamersize{text margin left=1cm,text margin right=1cm}
 \else
-  \setbeamercolor{frametitle}{use=titlelike,bg=white,fg=titlelike.fg}
+  \setbeamercolor{frametitle}{use=titlelike,bg=csurface,fg=titlelike.fg}
   \setbeamercolor{frametitle right}{parent=subsection in head/foot}
 \fi\fi
 
 % ============================================================================
-% Sidebar cleanup
+% Navigation and footer safety
 % ============================================================================
 
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{page number in head/foot}[totalframenumber]
 \setbeamertemplate{sidebar right}{}
 
-% ============================================================================
-% Frame number in navigation symbols
-% ============================================================================
-
-\addtobeamertemplate{navigation symbols}{}{
-  \hbox{
-    \raisebox{1.2pt}[0pt][0pt]{
-      \usebeamerfont{footline}
-      \usebeamercolor{footline}
-      \color{footline.fg!50}
-      \insertframenumber/\inserttotalframenumber
-      \hspace*{0.2em}
-    }
-  }
+% 某些外部主题默认不带稳定页码，这里统一补一个安全区页脚。
+\newcommand{\csubeamer@fallbackfootline}{%
+  \leavevmode%
+  \hbox{%
+    \begin{beamercolorbox}[wd=\paperwidth,ht=2.9ex,dp=1.2ex,
+      leftskip=.45cm,rightskip=.45cm]{footline}%
+      \usebeamerfont{footline}%
+      \hfill%
+      {\usebeamerfont{page number in head/foot}%
+       \usebeamercolor[fg]{page number in head/foot}%
+       \usebeamertemplate{page number in head/foot}}%
+    \end{beamercolorbox}%
+  }%
 }
 
-% ============================================================================
-% Footline with optional logo
-% ============================================================================
+\if\EqualOption{outer}{nav}{default}
+  \setbeamertemplate{footline}{\csubeamer@fallbackfootline}
+\else\if\EqualOption{outer}{nav}{sidebar}
+  \setbeamertemplate{footline}{\csubeamer@fallbackfootline}
+\else\if\EqualOption{outer}{nav}{smoothbars}
+  \setbeamertemplate{footline}{\csubeamer@fallbackfootline}
+\else\if\EqualOption{outer}{nav}{split}
+  \setbeamertemplate{footline}{\csubeamer@fallbackfootline}
+\else\if\EqualOption{outer}{nav}{shadow}
+  \setbeamertemplate{footline}{\csubeamer@fallbackfootline}
+\else\if\EqualOption{outer}{nav}{tree}
+  \setbeamertemplate{footline}{\csubeamer@fallbackfootline}
+\else\if\EqualOption{outer}{nav}{smoothtree}
+  \setbeamertemplate{footline}{\csubeamer@fallbackfootline}
+\fi\fi\fi\fi\fi\fi\fi
+
+% bottomright 模式下把 logo 独立叠加到页面安全区，不再挤占页脚内容。
+\newcommand{\csubeamer@bottomrightlogo}{%
+  \ifbeamer@plainframe\else%
+    \begin{tikzpicture}[remember picture,overlay]
+      \node[anchor=south east,inner sep=0pt]
+        at ([xshift=-0.34cm,yshift=0.24cm]current page.south east)
+        {\resizebox{!}{0.72cm}{\vphantom{-}\usebeamertemplate{logo}}};
+    \end{tikzpicture}%
+  \fi%
+}
 
 \if\EqualOption{outer}{logopos}{bottomright}
-  \addtobeamertemplate{footline}{
-    \hfill%
-    \usebeamertemplate***{navigation symbols}%
-    \llap{\raisebox{1pc}[0pt][0pt]{\insertlogo}}
-    \hspace*{0.1cm}\par
-    \vskip 4pt
-  }{}
-\else
-  \addtobeamertemplate{footline}{
-    \hfill%
-    \usebeamertemplate***{navigation symbols}%
-    \hspace*{0.1cm}\par
-    \vskip 4pt
-  }{}
+  \addtobeamertemplate{background canvas}{\csubeamer@bottomrightlogo}{}
 \fi
-
-\setbeamertemplate{page number in head/foot}{}
 
 \endinput
 %%

@@ -2,12 +2,12 @@
 %% This is file `csuvi.sty',
 %% Visual Identity System library for CSUBeamer.
 %%
-%% Copyright (C) Central South University
+%% Copyright (C) 2026 Bill Billion
 %% The definition in this file is referred to the Visual Identity System
 %% from Central South University (CSU).
 %%
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{csuvi}[2026/03/11 v1.0.0 Visual Identity System library for csubeamer]
+\ProvidesPackage{csuvi}[2026/03/25 v1.1.0 Visual Identity System library for csubeamer]
 
 % ---- Temporary registers ----
 \newif\ifcsubeamer@tempif%
@@ -66,8 +66,9 @@
 % ============================================================================
 % Logo System
 % ============================================================================
-% CSU logos are in PNG format. We provide a unified interface that
-% supports both PNG (immediate) and PDF (vector, for future upgrade).
+% CSU logos use a unified loading interface.
+% The loader prefers PDF assets and falls back to PNG when vector files
+% are not yet available in the repository.
 %
 % Usage: \csubadge, \csuzhlogo, \csuenlogo, etc.
 % Optional argument: height (default 1cm)
@@ -78,29 +79,40 @@
 % Logo base path
 \def\csubeamer@vipath{assets/csu}
 
+% ---- 资源加载策略 ----
+% 优先加载同名 PDF，便于后续直接切换到矢量素材；
+% 若仓库里暂时只有 PNG，则自动回退，不要求用户改命令。
+\newcommand{\csubeamer@includeasset}[2]{%
+  \IfFileExists{\csubeamer@vipath/#1.pdf}{%
+    \includegraphics[height=#2]{\csubeamer@vipath/#1.pdf}%
+  }{%
+    \includegraphics[height=#2]{\csubeamer@vipath/#1.png}%
+  }%
+}
+
 % ---- Badge (circular seal with Chinese knot CSU) ----
 \newcommand{\csubadge}[1][1cm]{%
-  \includegraphics[height=#1]{\csubeamer@vipath/csu-badge.png}%
+  \csubeamer@includeasset{csu-badge}{#1}%
 }
 
 % ---- Wordmark (horizontal Chinese + English name) ----
 \newcommand{\csuwordmark}[1][0.8cm]{%
-  \includegraphics[height=#1]{\csubeamer@vipath/csu-wordmark.png}%
+  \csubeamer@includeasset{csu-wordmark}{#1}%
 }
 
 % ---- Vertical logo (badge + text stacked) ----
 \newcommand{\csuvertical}[1][2cm]{%
-  \includegraphics[height=#1]{\csubeamer@vipath/csu-vertical.png}%
+  \csubeamer@includeasset{csu-vertical}{#1}%
 }
 
 % ---- Seal stack (badge + wordmark combined) ----
 \newcommand{\csusealstack}[1][1.5cm]{%
-  \includegraphics[height=#1]{\csubeamer@vipath/csu-seal-stack.png}%
+  \csubeamer@includeasset{csu-seal-stack}{#1}%
 }
 
 % ---- Motto ----
 \newcommand{\csumotto}[1][0.8cm]{%
-  \includegraphics[height=#1]{\csubeamer@vipath/csu-motto.png}%
+  \csubeamer@includeasset{csu-motto}{#1}%
 }
 
 % ---- Secondary institute logo (badge + institute name) ----

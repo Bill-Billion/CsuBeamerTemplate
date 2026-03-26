@@ -1,0 +1,90 @@
+% !TeX program = xelatex
+% !TeX encoding = UTF-8
+
+%%
+%% CSUBeamer custom 示例
+%% 目标：演示 custom 现在是可运行骨架，并展示原生模板覆写方式
+%%
+
+\documentclass[aspectratio=169,fontset=fandol]{ctexbeamer}
+
+\usepackage{tikz}
+
+\usetheme[custom,blue,light,sidebar]{csubeamer}
+
+\title[Custom Demo]{自定义入口示例}
+\subtitle{在默认骨架上继续做品牌化微调}
+\author{Bill Billion}
+\institute[中南大学]{中南大学~~课程设计与产品表达}
+\date{2026 年 3 月}
+
+% custom 现在自带可运行骨架。
+% 这里演示两种扩展方式：补 title graphic 槽位，覆写结束页模板。
+\setbeamertemplate{csutitlegraphic}{%
+  \begin{tikzpicture}[x=1cm,y=1cm]
+    \fill[cprimary!10,rounded corners=4pt] (0,0) rectangle (8.2,1.1);
+    \node[anchor=west,text=cprimary,font=\small\bfseries] at (0.4,0.55)
+      {课程项目 / 教学汇报 / 内部分享};
+  \end{tikzpicture}%
+}
+
+\setbeamertemplate{bottom page}{%
+  \vbox{}
+  \vfill
+  \begin{beamercolorbox}[wd=\textwidth]{normal text}
+    \hspace*{0.12\textwidth}%
+    \begin{minipage}{0.76\textwidth}
+      \raggedright
+      {\usebeamerfont{title}\usebeamercolor[fg]{titlelike}\bottomthanks\par}
+      \vskip0.8em
+      {\color{ctertiary}\rule{0.24\paperwidth}{0.8pt}\par}
+      \vskip1em
+      {\small\insertauthor\par}
+      \vskip0.3em
+      {\footnotesize\usebeamercolor[fg]{subtitle}%
+        custom 入口支持继续用 \texttt{\textbackslash defbeamertemplate*} 覆写页面。\par}
+    \end{minipage}\par
+  \end{beamercolorbox}
+  \vfill
+}
+
+\AtBeginSection[]{%
+  \makesection
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{frame}{这个入口适合什么}
+  \tableofcontents[hideallsubsections]
+\end{frame}
+
+\section{保留默认骨架}
+
+\begin{frame}{custom 不再是空白页}
+  \begin{itemize}
+    \item 现在直接可用，封面、分节页和结束页都有最小骨架。
+    \item 你可以只改一个槽位，也可以整页覆写，不需要另起一套 API。
+    \item 这一份示例用 \texttt{sidebar} 导航，方便检查封面和目录是否还能完整渲染。
+  \end{itemize}
+\end{frame}
+
+\section{继续覆盖模板}
+
+\begin{frame}{推荐的扩展方式}
+  \begin{block}{低成本做法}
+    先保留 \texttt{\textbackslash usetheme[...]} 入口，只覆写
+    \texttt{title page}、\texttt{bottom page} 或 \texttt{section page}
+    中的一个模板。
+  \end{block}
+
+  \begin{exampleblock}{为什么这样更稳}
+    主题选项、颜色和导航逻辑继续由主入口管理，
+    自定义只集中在页面模板本身，升级时更容易合并。
+  \end{exampleblock}
+\end{frame}
+
+\makebottom
+
+\end{document}

@@ -1,5 +1,10 @@
 # Build artifacts
 build/
+/main.pdf
+/report.pdf
+/dark.pdf
+/custom.pdf
+/english.pdf
 *.aux
 *.log
 *.nav
@@ -24,3 +29,6 @@ Thumbs.db
 *.swp
 *.swo
 *~
+
+# Local tool state
+.serena/
