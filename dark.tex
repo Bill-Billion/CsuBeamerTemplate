@@ -1,0 +1,84 @@
+% !TeX program = xelatex
+% !TeX encoding = UTF-8
+
+%%
+%% CSUBeamer 深色主题示例
+%% 目标：展示 dark 选项会切换整页语义，而不是只切换导航条
+%%
+
+\documentclass[aspectratio=169,fontset=fandol]{ctexbeamer}
+
+\usetheme[minimal,red,dark,default]{csubeamer}
+
+\title[Dark Mode]{深色主题演示}
+\subtitle{用于夜间汇报和大屏播放}
+\author{Bill Billion}
+\institute[中南大学]{中南大学~~数据与智能系统实验室}
+\date{2026 年 3 月}
+
+\AtBeginSection[]{%
+  \begin{frame}{内容导航}
+    \tableofcontents[currentsection,hideothersubsections]
+  \end{frame}
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{frame}{内容导航}
+  \tableofcontents[hideallsubsections]
+\end{frame}
+
+\section{视觉语义}
+
+\begin{frame}{dark 模式真正改变了什么}
+  \begin{itemize}
+    \item 正文背景、标题、目录、Block 和页脚会一起切到深色语义。
+    \item 链接色、强调色和分隔线会跟随主色重新映射。
+    \item 旧版本只改顶栏的情况，在这个示例里已经不存在。
+  \end{itemize}
+
+  \begin{exampleblock}{适用场景}
+    深色模式更适合灯光较暗的教室、大屏播放和需要压低环境反光的场合。
+  \end{exampleblock}
+\end{frame}
+
+\section{内容组件}
+
+\begin{frame}[fragile]{深色页面上的常用模块}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{主信息}
+        把每页最重要的一句话放在这里，保证抬头就能看到。
+      \end{block}
+
+      \begin{alertblock}{风险提示}
+        深色模式下更要控制正文长度，否则亮色文字会形成明显压迫感。
+      \end{alertblock}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{codeblock}[language=python]{示例代码}
+def train_step(batch):
+    features = encoder(batch)
+    fused = bridge(features)
+    return predictor(fused)
+      \end{codeblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{一页结论示例}
+  \begin{stampblock}{推荐写法}
+    深色页面更适合短句、数字和结构图。
+    如果一页内容超过三段，观感通常会明显下降。
+  \end{stampblock}
+
+  \vskip1em
+
+  \highlight{dark 现在是完整页面模式，不是“深色导航条 + 浅色正文”的半切换状态。}
+\end{frame}
+
+\makebottom
+
+\end{document}

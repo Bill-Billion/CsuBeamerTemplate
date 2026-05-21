@@ -1,13 +1,8 @@
 # CSUBeamer
 
-[![GitHub](https://img.shields.io/github/license/Bill-Billion/CsuBeamerTemplate)](LICENSE.txt)
-[![XeLaTeX](https://img.shields.io/badge/compiler-XeLaTeX-blue)](https://www.tug.org/xetex/)
+CSUBeamer 是一套面向中南大学场景的 Beamer 模板。这一版定位为公开可发布的 `v1.1.0`。项目保留现有品牌语言，不做无参考的视觉重设计，当前目标是把默认路线、深浅色路线和主要导航路线打磨到稳定可用，让新用户按一条最短路径就能在 5 分钟内做出第一份演示稿。
 
-CSUBeamer 是中南大学的 Beamer 演示文稿模板。基于中南大学官方视觉识别标准 (VI) 设计，采用标准 Beamer 四层主题架构，提供 **formal / academic / minimal** 三种封面风格、**blue / red** 双色系、**light / dark** 明暗模式，以及 9 种导航栏样式。
-
-本仓库包含 CSUBeamer 主题宏包和两个示例文档（`main.tex` 通用示例、`report.tex` 学术报告模板）。
-
-## 展示
+项目的唯一公共入口仍然是 `\usetheme[...]`。封面风格、色彩、亮度、导航和 logo 位置都从这一处进入，没有第二套并行配置 API。
 
 <p align="center">
   <img src="figures/cover-formal.png" width="80%" alt="CSUBeamer Formal 封面"/>
@@ -21,37 +16,32 @@ CSUBeamer 是中南大学的 Beamer 演示文稿模板。基于中南大学官�
   <img src="figures/bottom-formal.png" width="80%" alt="CSUBeamer 结束页"/>
 </p>
 
-## 快速上手
+## 5 分钟上手
 
-编辑 `main.tex` 即可开始使用。下面是一个最小示例：
-
-<details>
-<summary>点击展开代码片段</summary>
+如果只想最快做出第一份稿子，直接改 `main.tex`。编译器用 XeLaTeX，输出默认落在 `build/`，不会再把 PDF 长期留在仓库根目录。
 
 ```latex
 % !TeX program = xelatex
 \documentclass[aspectratio=169,fontset=fandol]{ctexbeamer}
-% 纯英文幻灯片可改用 beamer 文档类
-
-\usetheme[formal]{csubeamer}
-% 可选组合：
-%   formal / academic / minimal  — 封面风格
-%   blue / red                   — 主色调
-%   light / dark                 — 明暗模式
+\usetheme[formal,blue,light,miniframes]{csubeamer}
 
 \title{报告标题}
 \subtitle{副标题}
-\author{姓名}
+\author{Bill Billion}
 \institute{中南大学~~学院名}
-\date{\today}
+\date{2026 年 3 月}
 
 \begin{document}
 
 \maketitle
 
+\begin{frame}{目录}
+  \tableofcontents[hideallsubsections]
+\end{frame}
+
 \section{第一节}
-\begin{frame}{帧标题}
-  正文内容
+\begin{frame}{这一页要讲什么}
+  把正文写在这里。
 \end{frame}
 
 \makebottom
@@ -59,110 +49,122 @@ CSUBeamer 是中南大学的 Beamer 演示文稿模板。基于中南大学官�
 \end{document}
 ```
 
-</details>
+本地最短命令是下面这两行：
 
-## 使用方法
+```bash
+make main
+open build/main.pdf
+```
 
-### 模板下载与编译
+如果不用 `make`，也可以直接运行 `latexmk -xelatex -halt-on-error -interaction=nonstopmode -file-line-error -outdir=build main.tex`。
 
-**在线平台 (Overleaf / TeXPage)**
+## 示例入口
 
-1. 下载本仓库压缩包（页面右上角 Code → Download Zip），上传至在线平台。
-2. 设置编译器为 **XeLaTeX**。
-3. 如遇字体问题，可在 `\documentclass` 选项中添加 `fontset=ubuntu`。
+仓库里保留了五份公开示例。它们各自负责一条清晰路径，不再让一个示例同时承担所有功能说明。
 
-**本地使用**
+| 文件 | 适合场景 | 说明 |
+| :--- | :--- | :--- |
+| `main.tex` | 第一次使用模板 | 默认最小路径，只保留封面、目录、正文和结束页。 |
+| `report.tex` | 组会、开题、中期答辩 | 学术汇报骨架，展示表格、图表、结构图和 `infolines`。 |
+| `dark.tex` | 夜间汇报、大屏播放 | 展示 `dark` 现在是完整页面语义，不只是深色导航条。 |
+| `custom.tex` | 想在现有主题上继续定制 | 展示 `custom` 骨架和 `\setbeamertemplate` 覆写方式。 |
+| `english.tex` | 英文汇报 | 展示 `beamer` 文档类下的英文工作流。 |
 
-1. 安装 TeX Live 或 MiKTeX。
-2. 克隆仓库：
+## 支持等级
 
-   ```bash
-   git clone https://github.com/Bill-Billion/CsuBeamerTemplate.git
-   ```
+这一版把“完全支持”和“实验支持”明确分开。完全支持的交叉组合已经纳入编译、日志和渲染检查。实验支持导航还保留，但目前只做轻量 smoke check，不再对外承诺与默认路线同级稳定。
 
-3. 编译：
+| 维度 | 完全支持 | 实验支持 |
+| :--- | :--- | :--- |
+| 封面风格 | `formal` / `academic` / `minimal` | `custom` 作为可运行骨架提供，不算矩阵主路线 |
+| 色系 | `blue` / `red` | 无 |
+| 亮度 | `light` / `dark` | 无 |
+| 导航 | `miniframes` / `infolines` / `default` / `sidebar` | `smoothbars` / `split` / `shadow` / `tree` / `smoothtree` |
 
-   ```bash
-   make build          # 编译 main.tex
-   make report         # 编译 report.tex
-   ```
+完全支持矩阵等价于 `3 x 2 x 2 x 4`。检查时会固定导出封面页、目录页、普通内容页和结束页快照，用来确认标题可见、正文完整、页脚不贴边、导航不重叠、logo 不裁切。
 
-   或直接使用 `latexmk`：
+## 主题选项
 
-   ```bash
-   latexmk -xelatex main.tex
-   ```
-
-## 选项说明
-
-| 选项类别 | 取值 | 说明 |
-| :------- | :--- | :--- |
-| 封面风格 | `formal` / `academic` / `minimal` / `custom` | 默认 `formal`，分别对应正式答辩、学术报告、日常汇报、自定义 |
-| 色彩方案 | `blue` / `red` | 默认 `blue`，中南蓝 RGB(24,98,153) |
-| 明暗模式 | `light` / `dark` | 默认 `light` |
-| 语言 | `zh` / `en` | 自动检测（`ctexbeamer` → 中文，`beamer` → 英文） |
-| 导航栏 | `miniframes` / `infolines` / `sidebar` / `default` / `smoothbars` / `split` / `shadow` / `tree` / `smoothtree` | 默认 `miniframes` |
-| Logo 位置 | `topright` / `bottomright` | 默认 `topright` |
-
-使用逗号分隔即可组合多个选项：
+可选项仍然通过 `\usetheme[...]` 组合。常用写法如下：
 
 ```latex
-\usetheme[formal,blue,light]{csubeamer}
-\usetheme[academic,red,dark]{csubeamer}
-\usetheme[minimal,blue,infolines]{csubeamer}
+\usetheme[formal,blue,light,miniframes]{csubeamer}
+\usetheme[academic,red,dark,infolines]{csubeamer}
+\usetheme[custom,blue,light,sidebar]{csubeamer}
 ```
 
-## 架构设计
+| 类别 | 取值 | 说明 |
+| :--- | :--- | :--- |
+| 封面 | `formal` / `academic` / `minimal` / `custom` | `custom` 现在是可运行骨架，不再输出空白页。 |
+| 色系 | `blue` / `red` | 默认 `blue`。 |
+| 亮度 | `light` / `dark` | `dark` 会切换整页正文、标题、Block、目录和页脚语义。 |
+| 语言 | `zh` / `en` | `ctexbeamer` 默认走中文，`beamer` 可显式加 `en`。 |
+| 导航 | `miniframes` / `infolines` / `default` / `sidebar` 等 | 公开稳定路线优先使用完全支持的四种。 |
+| Logo 位置 | `topright` / `bottomright` | `bottomright` 走独立安全区叠加，不再挤占页脚。 |
 
-CSUBeamer 遵循标准 Beamer 四层主题架构：
+兼容别名 `maxplus`、`max`、`min`、`my` 仍然保留，对应 `formal`、`academic`、`minimal`、`custom`。
 
+## custom 定制方式
+
+`custom` 的定位不是“你自己从空白页开始搭建”，而是“先给一套最小可运行骨架，再按 Beamer 原生方式覆盖”。对用户文档来说，推荐在自己的 `.tex` 里用 `\setbeamertemplate` 覆写；如果你在维护主题包本身，可以继续用 `\defbeamertemplate*` 定义模板。
+
+```latex
+\usetheme[custom,blue,light,sidebar]{csubeamer}
+
+\setbeamertemplate{csutitlegraphic}{%
+  % 自定义标题页图形槽位
+}
+
+\setbeamertemplate{bottom page}{%
+  % 自定义结束页
+}
 ```
-beamerthemecsubeamer.sty          主入口（选项分派）
-  ├─ beamercolorthemecsubeamer.sty  颜色主题（语义色 + 明暗切换）
-  ├─ beamerfontthemecsubeamer.sty   字体主题
-  ├─ beamerinnerthemecsubeamer.sty  内部主题（封面、列表、Block、代码块）
-  └─ beamerouterthemecsubeamer.sty  外部主题（导航栏、标题栏、页脚）
 
-csuvi.sty                         VI 视觉识别库（颜色、Logo 命令）
-csucover.sty                      封面模板库（3+1 种风格的标题/结束/节页）
+这种方式更稳，因为颜色、导航、页脚和深浅色逻辑仍由主入口接管，自定义只集中在页面模板本身，后续升级也更容易合并。
+
+## 资源与 Logo
+
+`\csubadge`、`\csuwordmark`、`\csuvertical`、`\csusealstack`、`\csumotto` 这些命令名没有变化。底层资源解析现在是“PDF 优先，缺失时回退 PNG”，这样在支持矢量资源的环境里会优先得到更干净的渲染。
+
+## 构建与检查
+
+默认构建出口固定为 `build/`。如果只想编译公开示例，可以直接运行下面的命令：
+
+```bash
+make examples
 ```
 
-## 目录说明
+如果要跑完整检查，可以运行：
 
-| 文件 / 目录 | 说明 |
-| :---------- | :--- |
-| `beamerthemecsubeamer.sty` | 主题入口，6 维选项系统 |
-| `beamercolorthemecsubeamer.sty` | 颜色主题，blue/red 双色系 + light/dark |
-| `beamerfontthemecsubeamer.sty` | 字体主题 |
-| `beamerinnerthemecsubeamer.sty` | 内部主题：封面分派、列表、Block、目录、代码块、stampblock |
-| `beamerouterthemecsubeamer.sty` | 外部主题：9 种导航栏、frametitle、页脚 |
-| `csuvi.sty` | 中南大学 VI 库：颜色定义、`\csubadge`、`\csuwordmark` 等 Logo 命令 |
-| `csucover.sty` | 封面模板库：formal/academic/minimal/custom × 标题页/结束页/节页 |
-| `assets/csu/` | 中南大学视觉资源（校徽、文字标、校训等 PNG） |
-| `main.tex` | 通用示例文档 |
-| `report.tex` | 学术报告模板 |
-| `figures/` | README 展示图片 |
+```bash
+make check
+```
 
-## 内置功能组件
+这条命令会做三层检查。第一层编译公开示例、完全支持矩阵和实验导航 smoke 文档。第二层扫描日志，默认拦截 `LaTeX Error`、`Annotation out of page boundary`、明显的 `Overfull` 和 `Underfull`。第三层把关键页导出成 PNG，结果统一写到 `build/check/snapshots/`，汇总写到 `build/check/summary.txt`。
 
-- **高亮**：`\highlight{文本}` / `\highlight[颜色]{文本}`
-- **标签段落**：`\paragraph{标签}` 后续正文
-- **编号块**：`\begin{stampblock}{标题} ... \end{stampblock}`
-- **装饰框**：`\begin{stampbox} ... \end{stampbox}`
-- **代码块**：`\begin{codeblock}[language=python]{标题} ... \end{codeblock}`
-- **代码文件导入**：`\codeblockinput[language=c]{标题}{file.c}`
-- **行高亮**：`\highlightline` （在代码块中使用）
-- **参考文献**：`\begin{bibliolist}{99} \articleitem / \bookitem / \onlineitem \end{bibliolist}`
-- **pgfplots 集成**：自动主题化坐标轴、cycle list
+## 常见问题
 
-## 兼容性
+| 问题 | 说明 |
+| :--- | :--- |
+| `dark` 为什么和旧版看起来不一样 | 因为它现在是完整页面模式，正文、标题、Block、目录和页脚会一起切换。 |
+| `custom` 还能不能完全重写 | 可以。它现在先给最小骨架，再通过原生模板接口覆盖。 |
+| `sidebar` 适合什么时候用 | 适合课程汇报、项目路演、分节明显的讲稿。正文特别密、表格特别宽的页不建议优先选它。 |
+| 为什么仓库根目录没有示例 PDF 了 | 因为产物已经收口到 `build/`，新用户不会在多个 PDF 之间混淆当前结果。 |
+| 英文汇报该从哪里开始 | 直接看 `english.tex`，它走的是 `beamer` 文档类和英文元数据。 |
 
-- 支持 `maxplus` / `max` / `min` / `my` 作为封面风格的别名，对应 `formal` / `academic` / `minimal` / `custom`。
-- 支持 `ctexbeamer`（中文）和 `beamer`（英文）文档类。
-- 推荐使用 XeLaTeX 编译，默认 `fontset=fandol` 适用于大多数 TeX 发行版。
+## 目录概览
 
-## 许可证
+| 路径 | 作用 | 备注 |
+| :--- | :--- | :--- |
+| `beamerthemecsubeamer.sty` | 主题主入口 | 负责选项分派。 |
+| `beamercolorthemecsubeamer.sty` | 颜色主题 | 管理 `blue/red` 和 `light/dark` 语义色。 |
+| `beamerfontthemecsubeamer.sty` | 字体主题 | 管理标题、正文和结构字体。 |
+| `beamerinnerthemecsubeamer.sty` | 内部主题 | 管理封面分派、列表、Block、目录和代码块。 |
+| `beamerouterthemecsubeamer.sty` | 外部主题 | 管理导航、标题栏、页脚和 logo 安全区。 |
+| `csuvi.sty` | 视觉识别库 | 提供颜色定义和 logo 命令。 |
+| `csucover.sty` | 封面模板库 | 提供标题页、结束页和分节页模板。 |
+| `scripts/check.sh` | 回归检查脚本 | 编译、日志和快照检查都在这里。 |
 
-- CSUBeamer 宏包使用 [Apache License 2.0](LICENSE.txt)。
-- 示例文档使用 CC-BY-SA 4.0 许可。
-- `assets/csu/` 目录中的校徽、校名等视觉资源由中南大学持有版权。校属各单位及个人以经营为目的使用视觉形象识别系统，须向学校申请使用许可。
+## 许可
+
+宏包与主题文件的许可说明见 `LICENSE.txt`。`assets/csu/` 目录中的校徽、校名和相关视觉资源版权归中南大学所有，使用时需要遵守学校的视觉识别要求。

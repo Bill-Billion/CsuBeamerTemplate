@@ -4,11 +4,11 @@
 %% Provides title page, bottom page, and sectioning page templates
 %% for formal/academic/minimal/custom variants.
 %%
-%% Copyright (C) 2026 Central South University
-%% Licensed under the Apache License, Version 2.0.
+%% Copyright (C) 2026 Bill Billion
+%% Licensed as described in LICENSE.txt.
 %%
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{csucover}[2026/03/11 v1.0.0 cover library for csubeamer]
+\ProvidesPackage{csucover}[2026/03/25 v1.1.0 cover library for csubeamer]
 
 \RequirePackage{csuvi}
 
@@ -25,6 +25,8 @@
 
 \defbeamertemplate*{logo}{formal}{\csubadge[0.9cm]}
 \defbeamertemplate*{logo}{academic}{\csubadge[1cm]}
+\defbeamertemplate*{logo}{minimal}{\csubadge[0.8cm]}
+\defbeamertemplate*{logo}{custom}{\csusealstack[1.1cm]}
 \if\EqualOption{cover}{lang}{zh}
   \defbeamertemplate*{logo}{default}{\csuwordmark[0.7cm]}
 \else
@@ -213,14 +215,42 @@
 }
 
 % ============================================================================
-% TITLE PAGE: custom (empty, for user implementation)
+% TITLE PAGE: custom
+% Minimal working skeleton. Users may override it with
+% \defbeamertemplate* + \setbeamertemplate.
 % ============================================================================
 
 \defbeamertemplate*{title page}{custom}[1][]{%
-  % Implement your own title page here.
-  % Example:
-  %   \defbeamertemplate*{title page}{mycover}[1][]{<your code>}
-  %   \setbeamertemplate{title page}[mycover]
+  \vbox{}
+  \vfill
+  \begin{beamercolorbox}[wd=\textwidth]{normal text}
+    \hspace*{0.11\textwidth}%
+    \begin{minipage}{0.78\textwidth}
+      \raggedright
+      \hfill\csusealstack[0.95cm]\par
+      \vskip2.2em
+      {\usebeamercolor[fg]{titlelike}\usebeamerfont{title}\inserttitle\par}
+      \ifx\insertsubtitle\@empty\else
+        \vskip0.5em
+        {\usebeamercolor[fg]{subtitle}\usebeamerfont{subtitle}\insertsubtitle\par}
+      \fi
+      \vskip1.4em
+      {\color{ctertiary}\rule{\linewidth}{0.8pt}\par}
+      \vskip1.2em
+      {\usebeamercolor[fg]{author}\small\insertauthor\par}
+      \ifx\insertinstitute\@empty\else
+        \vskip0.35em
+        {\usebeamercolor[fg]{institute}\small\insertinstitute\par}
+      \fi
+      \ifx\insertdate\@empty\else
+        \vskip0.35em
+        {\usebeamercolor[fg]{date}\small\insertdate\par}
+      \fi
+      \vskip1.4em
+      \usebeamertemplate*{csutitlegraphic}\par
+    \end{minipage}\par
+  \end{beamercolorbox}
+  \vfill
 }
 
 % ============================================================================
@@ -245,7 +275,7 @@
   \vfill
   \begingroup
     \centering
-    {\usebeamercolor[fg]{palette primary}\LARGE\bfseries\bottomthanks\par}
+    {\color{white}\LARGE\bfseries\bottomthanks\par}
     \vskip1em
     % Gold line
     {%
@@ -255,14 +285,14 @@
       \end{tikzpicture}\par%
     }
     \vskip0.8em
-    {\usebeamercolor[fg]{palette primary}\small
+    {\color{white}\small
       \insertauthor%
       \ifx\insertauthor\@empty\else%
         \ifx\inserttitle\@empty\else~$\cdot$~\fi%
       \fi%
       \inserttitle\par}
     \vskip0.5em
-    {\usebeamercolor[fg]{palette primary}\footnotesize\color{white!70}%
+    {\footnotesize\color{white!70}%
       \insertinstitute\par}
   \endgroup
   \vfill
@@ -350,7 +380,28 @@
 % BOTTOM PAGE: custom
 % ============================================================================
 
-\defbeamertemplate*{bottom page}{custom}[1][]{}
+\defbeamertemplate*{bottom page}{custom}[1][]{%
+  \vbox{}
+  \vfill
+  \begin{beamercolorbox}[wd=\textwidth,center]{normal text}
+    \csusealstack[0.95cm]\par
+    \vskip1.3em
+    {\usebeamercolor[fg]{titlelike}\usebeamerfont{title}\bottomthanks\par}
+    \vskip0.8em
+    {\color{ctertiary}\rule{0.22\paperwidth}{0.8pt}\par}
+    \vskip1em
+    {\small\insertauthor%
+      \ifx\insertauthor\@empty\else%
+        \ifx\inserttitle\@empty\else~$\cdot$~\fi%
+      \fi%
+      \inserttitle\par}
+    \ifx\insertinstitute\@empty\else
+      \vskip0.35em
+      {\footnotesize\usebeamercolor[fg]{subtitle}\insertinstitute\par}
+    \fi
+  \end{beamercolorbox}
+  \vfill
+}
 
 % ============================================================================
 % SECTIONING PAGES
@@ -528,12 +579,55 @@
 \definesecpage{subsection}{minimal}
 
 % ============================================================================
-% Sectioning: custom (empty)
+% Sectioning: custom
+% Minimal working skeleton for custom cover mode.
 % ============================================================================
 
-\defbeamertemplate*{part page}{custom}[1][]{}
-\defbeamertemplate*{section page}{custom}[1][]{}
-\defbeamertemplate*{subsection page}{custom}[1][]{}
+\defbeamertemplate*{part page}{custom}[1][]{%
+  \vfill
+  \begin{beamercolorbox}[wd=\textwidth]{normal text}
+    \hspace*{0.12\textwidth}%
+    \begin{minipage}{0.76\textwidth}
+      \raggedright
+      {\usebeamerfont{part name}\usebeamercolor[fg]{subtitle}\csubeamer@cover@partname\par}
+      \vskip0.8em
+      {\color{ctertiary}\rule{0.28\paperwidth}{0.8pt}\par}
+      \vskip1em
+      {\usebeamerfont{part title}\usebeamercolor[fg]{titlelike}\insertpart\par}
+    \end{minipage}\par
+  \end{beamercolorbox}
+  \vfill
+}
+\defbeamertemplate*{section page}{custom}[1][]{%
+  \vfill
+  \begin{beamercolorbox}[wd=\textwidth]{normal text}
+    \hspace*{0.12\textwidth}%
+    \begin{minipage}{0.76\textwidth}
+      \raggedright
+      {\usebeamerfont{section name}\usebeamercolor[fg]{subtitle}\csubeamer@cover@sectionname\par}
+      \vskip0.8em
+      {\color{ctertiary}\rule{0.28\paperwidth}{0.8pt}\par}
+      \vskip1em
+      {\usebeamerfont{section title}\usebeamercolor[fg]{titlelike}\insertsection\par}
+    \end{minipage}\par
+  \end{beamercolorbox}
+  \vfill
+}
+\defbeamertemplate*{subsection page}{custom}[1][]{%
+  \vfill
+  \begin{beamercolorbox}[wd=\textwidth]{normal text}
+    \hspace*{0.12\textwidth}%
+    \begin{minipage}{0.76\textwidth}
+      \raggedright
+      {\usebeamerfont{subsection name}\usebeamercolor[fg]{subtitle}\csubeamer@cover@subsectionname\par}
+      \vskip0.8em
+      {\color{ctertiary}\rule{0.28\paperwidth}{0.8pt}\par}
+      \vskip1em
+      {\usebeamerfont{subsection title}\usebeamercolor[fg]{titlelike}\insertsubsection\par}
+    \end{minipage}\par
+  \end{beamercolorbox}
+  \vfill
+}
 
 \endinput
 %%

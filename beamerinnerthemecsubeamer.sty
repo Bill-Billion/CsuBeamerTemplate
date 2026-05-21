@@ -3,11 +3,11 @@
 %% Inner theme for CSUBeamer.
 %% Handles: cover pages, lists, blocks, TOC, code blocks, highlights.
 %%
-%% Copyright (C) 2026 Central South University
-%% Licensed under the Apache License, Version 2.0.
+%% Copyright (C) 2026 Bill Billion
+%% Licensed as described in LICENSE.txt.
 %%
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{beamerinnerthemecsubeamer}[2026/03/11 v1.0.0 csubeamer inner theme]
+\ProvidesPackage{beamerinnerthemecsubeamer}[2026/03/25 v1.1.0 csubeamer inner theme]
 
 \RequirePackage{csuvi}
 
@@ -87,36 +87,58 @@
 % ============================================================================
 
 \setbeamertemplate{logo}[\csubeamer@inner@cover]
-
-% ============================================================================
-% Background
-% ============================================================================
-
-\newcommand{\bgcenterbox}[1]{%
-  \parbox[c][1.1\paperheight][c]{\paperwidth}{%
-    \centering #1%
-  }%
-}
+\setbeamertemplate{csutitlegraphic}[\csubeamer@inner@cover]
 
 % ============================================================================
 % Cover page dispatching
 % ============================================================================
 
-\newdimen\beamer@sidebarwidth
-\beamer@sidebarwidth=0em
-
 \def\coverpage#1{%
   {%
     \tikzset{external/export=false}%
     \setlength{\parindent}{0em}%
-    \ifdim\beamer@sidebarwidth=0em %
-      \usebeamertemplate*{#1}%
-    \else
-      \hspace*{-0.5\beamer@sidebarwidth}\parbox[t]{\textwidth}{%
-        \usebeamertemplate*{#1}%
-      }%
-    \fi
+    \usebeamertemplate*{#1}%
   }%
+}
+
+% ---- 封面类页面统一走独立 frame ----
+% sidebar 主题会在 frame 开始时预留正文宽度。
+% 这里在封面 frame 内局部清空侧栏和页脚，避免标题页只渲染半幅。
+\newcommand{\csubeamer@coverframe}[1]{%
+  \begingroup
+    \setbeamertemplate{headline}{}%
+    \setbeamertemplate{footline}{}%
+    \setbeamertemplate{frametitle}{}%
+    \setbeamertemplate{sidebar left}{}%
+    \setbeamertemplate{sidebar right}{}%
+    \setbeamertemplate{logo}{}%
+    \@ifundefined{beamer@sidebarwidth}{}{%
+      \ifdim\beamer@sidebarwidth>0pt
+        \beamer@sidebarwidth=0pt%
+        \@ifundefined{beamer@leftsidebar}{}{\beamer@leftsidebar=0pt}%
+        \@ifundefined{beamer@rightsidebar}{}{\beamer@rightsidebar=0pt}%
+      \fi
+    }%
+    \@ifundefined{beamer@headheight}{}{%
+      \beamer@headheight=0pt%
+    }%
+    \begin{frame}[plain]
+      % sidebar 主题会把 geometry 左边距扩成“侧栏宽度 + 正文边距”。
+      % 封面类页面改成整页渲染时，这里同步恢复普通页边距，
+      % 否则 \paperwidth 相关盒子会被日志判成超宽。
+      \@ifundefined{Gm@lmargin}{}{%
+        \edef\Gm@lmargin{\the\beamer@leftmargin}%
+      }%
+      \@ifundefined{Gm@rmargin}{}{%
+        \edef\Gm@rmargin{\the\beamer@rightmargin}%
+      }%
+      \textwidth=\dimexpr\paperwidth-\beamer@leftmargin-\beamer@rightmargin\relax%
+      \hsize=\textwidth%
+      \linewidth=\textwidth%
+      \columnwidth=\textwidth%
+      #1%
+    \end{frame}%
+  \endgroup
 }
 
 \def\definecover#1{%
@@ -127,9 +149,7 @@
     {%
       \def\beamer@writeslidentry{\clearpage\beamer@notesactions}%
       \ifbeamer@inframe\csname #1page\endcsname\else
-        \begin{frame}[plain]
-          \csname #1page\endcsname
-        \end{frame}\fi
+        \expandafter\csubeamer@coverframe\expandafter{\csname #1page\endcsname}\fi
     }%
   }%
 }
@@ -168,15 +188,15 @@
 \defbeamertemplate{section in toc}{stamp}{%
   \vspace{2.5pt}\leavevmode\leftskip=8mm%
   \stamptext[structure]{\inserttocsectionnumber}%
-  \hspace{0.3em}\inserttocsection\par\vspace{0.5pt}%
+  \hspace{0.3em}\usebeamercolor[fg]{section in toc}\inserttocsection\par\vspace{0.5pt}%
 }
 \defbeamertemplate{subsection in toc}{stamp}{%
-  \vspace{1.5pt}\leavevmode\hspace{36mm}\inserttocsubsection\par%
+  \vspace{1.5pt}\leavevmode\hspace{36mm}\usebeamercolor[fg]{subsection in toc}\inserttocsubsection\par%
 }
 \defbeamertemplate{subsubsection in toc}{stamp}{%
   \leavevmode\hspace{40mm}\normalsize\usebeamerfont{subsection in toc}%
   \usebeamerfont{subsubsection in toc}%
-  \inserttocsubsubsection\par%
+  \usebeamercolor[fg]{subsection in toc}\inserttocsubsubsection\par%
 }
 \setbeamertemplate{sections/subsections in toc}[stamp]
 
@@ -307,10 +327,10 @@
   bottom=0mm,
   right*=0.5mm,
   title=#2,
-  colback=cprimary!5,
-  colframe=cprimary!80,
+  colback=csurfacealt,
+  colframe=cborder,
   overlay={
-    \begin{tcbclipinterior}\fill[cprimary!20]%
+    \begin{tcbclipinterior}\fill[cprimary!22]%
       (frame.south west) rectangle ([xshift=5.5mm]frame.north west);
     \end{tcbclipinterior}
   }
@@ -340,10 +360,10 @@
   bottom=0mm,
   right*=0.5mm,
   title=#2,
-  colback=cprimary!5,
-  colframe=cprimary!80,
+  colback=csurfacealt,
+  colframe=cborder,
   overlay={
-    \begin{tcbclipinterior}\fill[cprimary!20]%
+    \begin{tcbclipinterior}\fill[cprimary!22]%
       (frame.south west) rectangle ([xshift=5.5mm]frame.north west);
     \end{tcbclipinterior}
   }
